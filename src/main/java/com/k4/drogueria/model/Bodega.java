@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+// Bodega donde se guardan los productos
 @Entity
 @Table(name = "bodega")
 @Getter

@@ -3,6 +3,7 @@ package com.k4.drogueria.dto.request;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
+// Correo y contraseña para entrar
 public record LoginRequest(
 
         // NotBlank: texto obligatorio | Email: formato de correo

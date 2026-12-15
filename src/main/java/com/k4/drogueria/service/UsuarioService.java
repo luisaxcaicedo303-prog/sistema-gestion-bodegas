@@ -5,6 +5,7 @@ import com.k4.drogueria.exception.RecursoNoEncontradoException;
 import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.request.AsignarRolRequest;
 import com.k4.drogueria.dto.request.CambiarEstadoUsuarioRequest;
+import com.k4.drogueria.dto.request.EditarUsuarioRequest;
 import com.k4.drogueria.dto.request.RegisterRequest;
 import com.k4.drogueria.dto.response.UsuarioResponse;
 import com.k4.drogueria.mapper.UsuarioMapper;
@@ -26,7 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de negocio de los usuarios
+// Reglas de los usuarios
 @Service
 public class UsuarioService {
 
@@ -60,7 +61,7 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse registrar(RegisterRequest request) {
 
-        // normalizar el correo antes de comprobar si existe
+        // quita espacios y pasa el correo a minuscula
         String correo = request.correo().strip().toLowerCase();
 
         if (usuarioRepository.existsByCorreo(correo)) {
@@ -75,7 +76,7 @@ public class UsuarioService {
                         "No existe la bodega seleccionada"
                 ));
 
-        // convertir los datos del request en una entidad
+        // pasa los datos del formulario a un usuario
         Usuario usuario = usuarioMapper.toEntity(request);
 
         // cifrar la contrasena antes de guardar
@@ -114,6 +115,57 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPorId(Long id) {
         return aRespuesta(obtenerUsuario(id));
+    }
+
+    // editar los datos de un usuario
+    @Transactional
+    public UsuarioResponse editar(Long id, EditarUsuarioRequest request) {
+
+        Usuario usuario = obtenerUsuario(id);
+        String correo = request.correo().strip().toLowerCase();
+
+        // el correo nuevo no puede ser de otra persona
+        if (!usuario.getCorreo().equals(correo)
+                && usuarioRepository.existsByCorreo(correo)) {
+            throw new ConflictoException(
+                    "Ya existe un usuario registrado con ese correo"
+            );
+        }
+
+        usuario.setNombre(request.nombre().strip());
+        usuario.setApellido(request.apellido().strip());
+        usuario.setDireccion(request.direccion().strip());
+        usuario.setCorreo(correo);
+
+        return aRespuesta(usuarioRepository.save(usuario));
+    }
+
+    // eliminar un usuario: queda INACTIVO para no perder su historial
+    @Transactional
+    public void eliminar(Long id, Long administradorId) {
+
+        Usuario usuario = obtenerUsuario(id);
+
+        if (usuario.getId().equals(administradorId)) {
+            throw new ReglaNegocioException(
+                    "No puedes eliminar tu propia cuenta"
+            );
+        }
+
+        // si todavia no lo han aprobado, se rechaza desde su solicitud
+        if (usuario.getEstado() == EstadoUsuario.PENDIENTE) {
+            throw new ReglaNegocioException(
+                    "Este usuario tiene una solicitud pendiente: apruebala o rechazala"
+            );
+        }
+
+        // si era encargado, la bodega queda sin encargado
+        for (Bodega bodega : bodegaRepository.findByEncargadoId(id)) {
+            bodega.setEncargado(null);
+        }
+
+        usuario.setEstado(EstadoUsuario.INACTIVO);
+        usuarioRepository.save(usuario);
     }
 
     // activar, inactivar o rechazar a un usuario
@@ -188,12 +240,19 @@ public class UsuarioService {
         asignacion.setBodega(bodega);
         usuarioBodegaRolRepository.save(asignacion);
 
+        // si es encargado y la bodega no tiene uno, queda como encargado
+        if (bodega != null
+                && "ENCARGADO_BODEGA".equals(rol.getNombre())
+                && bodega.getEncargado() == null) {
+            bodega.setEncargado(usuario);
+        }
+
         return aRespuesta(usuario);
     }
 
     // ---------- apoyo ----------
 
-    // buscar un usuario y validar que exista
+    // buscar un usuario (si no existe, da error)
     private Usuario obtenerUsuario(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -201,7 +260,7 @@ public class UsuarioService {
                 ));
     }
 
-    // usuario + sus roles -> response
+    // arma la respuesta del usuario con sus roles
     private UsuarioResponse aRespuesta(Usuario usuario) {
         return usuarioMapper.toResponse(
                 usuario,

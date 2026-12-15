@@ -10,12 +10,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce SolicitudTransferencia y sus detalles a DTO
+// Convierte SolicitudTransferencia y sus detalles en la respuesta
 // no aprueba solicitudes ni modifica existencias
 @Component
 public class SolicitudMapper {
 
-    // entidad -> response
+    // pasa de la tabla a la respuesta
     public SolicitudResponse toResponse(SolicitudTransferencia solicitud) {
 
         Objects.requireNonNull(solicitud, "La solicitud no puede ser nula");

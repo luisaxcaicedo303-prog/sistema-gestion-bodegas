@@ -19,8 +19,8 @@ public interface InventarioRepository extends JpaRepository<Inventario, Long> {
     // Cuanto hay de un producto en una bodega
     Optional<Inventario> findByProductoIdAndBodegaId(Long productoId, Long bodegaId);
 
-    // Lock: bloquea la fila mientras se cambia el stock
-    // asi dos movimientos a la vez no se pisan
+    // Bloquea la fila mientras cambia el stock
+    // para que dos movimientos al tiempo no se dañen
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select i from Inventario i
@@ -51,17 +51,21 @@ public interface InventarioRepository extends JpaRepository<Inventario, Long> {
         """)
     Long stockTotalPorProducto(@Param("productoId") Long productoId);
 
-    // Productos cuyo stock total en todas las bodegas es menor al limite
+    // Suma todo lo que hay guardado en una bodega
     @Query("""
-        select p
-        from Producto p
-        where (
-            select coalesce(sum(i.cantidad), 0L)
-            from Inventario i
-            where i.producto.id = p.id
-        ) < :limite
+        select coalesce(sum(i.cantidad), 0L)
+        from Inventario i
+        where i.bodega.id = :bodegaId
         """)
-    List<Producto> productosConStockTotalBajo(@Param("limite") Integer limite);
+    Long stockTotalDeBodega(@Param("bodegaId") Long bodegaId);
+
+    // Productos que tienen stock bajo en al menos una bodega
+    @Query("""
+        select distinct p
+        from Inventario i join i.producto p
+        where i.cantidad < :limite
+        """)
+    List<Producto> productosConStockBajo(@Param("limite") Integer limite);
 
     // Stock total de cada bodega, incluyendo las que estan en cero
     @Query("""

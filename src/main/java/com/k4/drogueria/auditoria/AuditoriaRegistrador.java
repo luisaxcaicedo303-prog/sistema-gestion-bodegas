@@ -8,17 +8,9 @@ import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
-// Escribe la fila en la tabla auditoria.
-//
-// Por que JDBC y no un repository:
-//  - el listener corre en pleno flush de Hibernate y ahi no se debe guardar otra
-//    entidad con JPA.
-//  - JdbcTemplate usa LA MISMA conexion y transaccion del cambio auditado:
-//    si el movimiento hace rollback, su auditoria tambien. Nunca queda una
-//    auditoria de algo que no ocurrio.
-//
-// El listener lo crea Hibernate (no Spring), por eso se llega aqui por un metodo
-// estatico que usa el JdbcTemplate armado cuando Spring crea este componente.
+// Guarda el cambio en la tabla auditoria
+// Usa SQL directo porque aqui no se puede usar un repository
+// Si el cambio se cancela, su auditoria tambien se cancela
 @Component
 public class AuditoriaRegistrador {
 

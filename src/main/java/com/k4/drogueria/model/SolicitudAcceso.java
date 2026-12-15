@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+// Solicitud de una persona nueva para entrar a una bodega
 @Entity
 @Table(name = "solicitud_acceso")
 @Getter

@@ -9,14 +9,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce entre Inventario (entidad) y su DTO
+// Convierte entre Inventario y los datos que se envian
 // no consulta la base de datos
 @Component
 public class InventarioMapper {
 
-    // entidad -> response
-    // producto y bodega son LAZY
-    // usar dentro del service con la sesion abierta
+    // pasa de la tabla a la respuesta
     public InventarioResponse toResponse(Inventario inventario) {
         Objects.requireNonNull(inventario, "El inventario no puede ser nulo");
 

@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-// configuracion para cifrar contrasenas
+// Cifra las contraseñas para no guardarlas como texto normal
 @Configuration
 public class PasswordConfig {
 

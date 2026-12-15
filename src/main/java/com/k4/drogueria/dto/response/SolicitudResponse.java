@@ -5,6 +5,7 @@ import com.k4.drogueria.model.enums.EstadoSolicitud;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Datos de la solicitud que recibe el frontend
 public record SolicitudResponse(
         Long id,
         LocalDateTime fecha,

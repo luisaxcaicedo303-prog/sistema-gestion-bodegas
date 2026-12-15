@@ -10,16 +10,10 @@ import jakarta.persistence.Table;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-// Oyente de JPA (EntityListener): registra solo, sin que ningun service lo pida,
-// cada INSERTAR, ACTUALIZAR y BORRAR de las entidades que extienden EntidadAuditable.
-//
-//   @PostLoad     -> guarda la foto "antes" del registro
-//   @PostPersist  -> INSERTAR   (antes = vacio, despues = registro nuevo)
-//   @PostUpdate   -> ACTUALIZAR (antes = la foto, despues = como quedo)
-//   @PostRemove   -> BORRAR     (antes = la foto, despues = vacio)
-//
-// Si no se puede escribir la auditoria se lanza una excepcion y se deshace
-// tambien el cambio: no se permite cambiar datos sin dejar rastro.
+// Guarda la auditoria sola, sin llamarla desde los services
+// PostLoad: guarda como estaba el registro antes
+// PostPersist: se creo / PostUpdate: se cambio / PostRemove: se borro
+// Si la auditoria falla, el cambio tampoco se guarda
 public class AuditoriaListener {
 
     @PostLoad
@@ -39,7 +33,7 @@ public class AuditoriaListener {
 
         String despues = EntidadJson.convertir(entidad);
 
-        // si luego se actualiza en la misma transaccion, esta sera su "antes"
+        // guarda como quedo, por si se vuelve a cambiar
         auditable.setEstadoAuditoria(despues);
 
         registrar(TipoOperacion.INSERTAR, entidad, null, despues);
@@ -63,8 +57,7 @@ public class AuditoriaListener {
 
         auditable.setEstadoAuditoria(despues);
 
-        // Hibernate tambien avisa cuando solo cambio una lista; si los
-        // valores del registro son iguales no hay nada que auditar
+        // si nada cambio, no se guarda auditoria
         if (antes.equals(despues)) {
             return;
         }
@@ -104,7 +97,7 @@ public class AuditoriaListener {
         );
     }
 
-    // quien hizo el cambio: el usuario del token (el JwtFilter guarda su id)
+    // busca quien hizo el cambio (sale del token)
     private Long responsable(TipoOperacion tipo, Object entidad) {
 
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
@@ -113,7 +106,7 @@ public class AuditoriaListener {
             return usuarioId;
         }
 
-        // el auto-registro es el unico cambio sin token: el responsable es el propio usuario nuevo
+        // si se esta registrando, el responsable es el mismo usuario nuevo
         if (tipo == TipoOperacion.INSERTAR && entidad instanceof Usuario nuevo && nuevo.getId() != null) {
             return nuevo.getId();
         }
@@ -122,8 +115,7 @@ public class AuditoriaListener {
                 "No se puede auditar " + nombreEntidad(entidad) + ": no hay un usuario autenticado");
     }
 
-    // nombre de la tabla, en minuscula ("bodega", "detalle_movimiento"):
-    // es el mismo texto que usa el endpoint /auditoria/registro
+    // nombre de la tabla que cambio, por ejemplo "bodega"
     private String nombreEntidad(Object entidad) {
 
         for (Class<?> clase = entidad.getClass(); clase != null; clase = clase.getSuperclass()) {

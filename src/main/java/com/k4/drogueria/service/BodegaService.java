@@ -21,7 +21,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de negocio de las bodegas
+// Reglas de las bodegas
 @Service
 public class BodegaService {
 
@@ -195,7 +195,7 @@ public class BodegaService {
         bodegaRepository.delete(bodega);
     }
 
-    // buscar una bodega y validar que exista
+    // buscar una bodega (si no existe, da error)
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)
@@ -204,7 +204,7 @@ public class BodegaService {
                 ));
     }
 
-    // buscar una ciudad y validar que exista
+    // buscar una ciudad (si no existe, da error)
     private Ciudad buscarCiudad(Long ciudadId) {
 
         return ciudadRepository.findById(ciudadId)

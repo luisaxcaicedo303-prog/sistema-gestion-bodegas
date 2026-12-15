@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-// Filtro encargado de validar los tokens JWT
+// Revisa el token en cada peticion
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
@@ -44,55 +44,55 @@ public class JwtFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        // Obtiene el encabezado Authorization
+        // El token llega en el encabezado Authorization
         String encabezado = request.getHeader("Authorization");
 
-        // Si no hay token, continua con la siguiente parte de la peticion
+        // Si no hay token, sigue sin usuario
         if (encabezado == null || !encabezado.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Extrae el token eliminando la palabra Bearer
+        // Quita la palabra "Bearer " y deja solo el token
         String token = encabezado.substring(7);
 
-        // Comprueba que el token sea valido
+        // Si el token esta mal o vencido, sigue sin usuario
         if (!jwtService.esTokenValido(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Extrae el correo almacenado en el token
+        // Saca el correo que esta dentro del token
         String correo = jwtService.extraerCorreo(token);
 
-        // Evita autenticar nuevamente si ya existe una autenticacion
+        // Solo si todavia no hay un usuario en la peticion
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // Busca al usuario asociado al token
+            // Busca al usuario por su correo
             Usuario usuario = usuarioRepository.findByCorreo(correo)
                     .orElse(null);
 
-            // Comprueba que el usuario exista y siga activo
+            // Debe existir y estar activo
             if (usuario != null && usuario.getEstado() == EstadoUsuario.ACTIVO) {
 
-                // Consulta los roles asignados al usuario
+                // Trae sus roles
                 List<UsuarioBodegaRol> asignaciones =
                         usuarioBodegaRolRepository.findByUsuarioId(usuario.getId());
 
-                // Convierte los roles en autoridades de Spring Security
+                // Pasa los roles al formato que entiende Spring Security
                 List<SimpleGrantedAuthority> autoridades = new ArrayList<>();
 
                 for (UsuarioBodegaRol asignacion : asignaciones) {
                     String rol = asignacion.getRol().getNombre();
                     autoridades.add(new SimpleGrantedAuthority("ROLE_" + rol));
 
-                    // el admin sin bodega es el administrador global
+                    // admin sin bodega = administrador global
                     if ("ADMIN".equals(rol) && asignacion.getBodega() == null) {
                         autoridades.add(new SimpleGrantedAuthority("ADMIN_GLOBAL"));
                     }
                 }
 
-                // Crea la autenticacion del usuario
+                // Crea el usuario de esta peticion con sus roles
                 UsernamePasswordAuthenticationToken autenticacion =
                         new UsernamePasswordAuthenticationToken(
                                 usuario.getCorreo(),
@@ -100,17 +100,16 @@ public class JwtFilter extends OncePerRequestFilter {
                                 autoridades
                         );
 
-                // El id viaja en los detalles de la autenticacion: el listener de auditoria
-                // lo lee para saber quien hizo cada cambio
+                // Guarda el id para que la auditoria sepa quien hizo el cambio
                 autenticacion.setDetails(usuario.getId());
 
-                // Guarda la autenticacion en el contexto de seguridad
+                // Deja al usuario como logueado en esta peticion
                 SecurityContextHolder.getContext()
                         .setAuthentication(autenticacion);
             }
         }
 
-        // Continua con la peticion
+        // Sigue con la peticion
         filterChain.doFilter(request, response);
     }
 }

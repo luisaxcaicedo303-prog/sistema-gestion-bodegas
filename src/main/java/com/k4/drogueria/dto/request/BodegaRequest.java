@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 
+// Datos para crear o editar una bodega
 public record BodegaRequest(
 
         // NotBlank: nombres en formularios | Size: tamaño del texto

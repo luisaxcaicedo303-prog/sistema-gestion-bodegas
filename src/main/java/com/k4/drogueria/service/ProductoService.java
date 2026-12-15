@@ -22,7 +22,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de negocio de los productos
+// Reglas de los productos
 @Service
 public class ProductoService {
 
@@ -176,13 +176,13 @@ public class ProductoService {
 
         Categoria categoria = buscarCategoria(request.categoriaId());
 
-        // se guarda el precio de antes porque updateEntity lo cambia
+        // guarda el precio viejo antes de cambiarlo
         BigDecimal precioAnterior = producto.getPrecio();
 
         productoMapper.updateEntity(producto, request, categoria);
         Producto productoActualizado = productoRepository.save(producto);
 
-        // compareTo y no equals: 4500 y 4500.00 son el mismo precio
+        // si el precio cambio, lo guarda en el historial
         if (precioAnterior.compareTo(request.precio()) != 0) {
             guardarHistorial(productoActualizado, precioAnterior, request, usuarioId);
         }
@@ -203,7 +203,7 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public List<HistorialPrecioResponse> historialDeProducto(Long productoId) {
 
-        obtenerProducto(productoId); // valida que exista
+        obtenerProducto(productoId); // revisa que exista
 
         return historialPrecioMapper.toResponseList(
                 historialPrecioRepository.findByProductoIdOrderByFechaCambioDesc(productoId)
@@ -261,7 +261,7 @@ public class ProductoService {
         historialPrecioRepository.save(historial);
     }
 
-    // buscar un producto y validar que exista
+    // buscar un producto (si no existe, da error)
     private Producto obtenerProducto(Long id) {
         return productoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -269,7 +269,7 @@ public class ProductoService {
                 ));
     }
 
-    // buscar una categoria y validar que exista
+    // buscar una categoria (si no existe, da error)
     private Categoria buscarCategoria(Long categoriaId) {
         return categoriaRepository.findById(categoriaId)
                 .orElseThrow(() -> new RecursoNoEncontradoException(

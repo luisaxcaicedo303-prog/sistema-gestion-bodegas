@@ -10,12 +10,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce entre Usuario (entidad) y sus DTO
+// Convierte entre Usuario y los datos que se reciben o se envian
 // no consulta la base de datos ni cifra contrasenas
 @Component
 public class UsuarioMapper {
 
-    // request -> entidad nueva (registro)
+    // pasa los datos recibidos a un registro nuevo (registro)
     public Usuario toEntity(RegisterRequest request) {
         Objects.requireNonNull(request, "Los datos del usuario no pueden ser nulos");
 
@@ -32,7 +32,7 @@ public class UsuarioMapper {
         return usuario;
     }
 
-    // entidad -> response
+    // pasa de la tabla a la respuesta
     public UsuarioResponse toResponse(
             Usuario usuario,
             List<UsuarioBodegaRol> asignaciones

@@ -12,6 +12,7 @@ import com.k4.drogueria.model.DetalleMovimiento;
 import com.k4.drogueria.model.Movimiento;
 import com.k4.drogueria.model.Producto;
 import com.k4.drogueria.model.Usuario;
+import com.k4.drogueria.model.UsuarioBodegaRol;
 import com.k4.drogueria.model.enums.TipoMovimiento;
 import com.k4.drogueria.repository.BodegaRepository;
 import com.k4.drogueria.repository.MovimientoRepository;
@@ -27,7 +28,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de los movimientos: entradas, salidas y transferencias
+// Reglas de los movimientos: entradas, salidas y transferencias
 // un movimiento no se edita ni se borra: es el historial
 @Service
 public class MovimientoService {
@@ -117,30 +118,46 @@ public class MovimientoService {
         return movimientoMapper.toResponse(movimientoGuardado);
     }
 
-    // consultar todos los movimientos, el mas reciente primero
+    // ver los movimientos, el mas reciente primero
+    // solicitanteId es quien consulta: solo ve los de sus bodegas
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> listarTodos() {
+    public List<MovimientoResponse> listarTodos(Long solicitanteId) {
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.findAllByOrderByFechaDesc()
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // consultar un movimiento por su id
     @Transactional(readOnly = true)
-    public MovimientoResponse buscarPorId(Long id) {
+    public MovimientoResponse buscarPorId(Long id, Long solicitanteId) {
 
         Movimiento movimiento = movimientoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un movimiento con el ID: " + id
                 ));
 
-        return movimientoMapper.toResponse(movimiento);
+        MovimientoResponse respuesta = movimientoMapper.toResponse(movimiento);
+
+        // si la lista queda vacia, el movimiento no es de su bodega
+        if (soloDeSusBodegas(List.of(respuesta), solicitanteId).isEmpty()) {
+            throw new AccesoDenegadoException(
+                    "No tienes permiso para ver este movimiento"
+            );
+        }
+
+        return respuesta;
     }
 
     // movimientos entre dos fechas, incluyendo los dos dias completos
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> buscarPorRangoDeFechas(LocalDate desde, LocalDate hasta) {
+    public List<MovimientoResponse> buscarPorRangoDeFechas(
+            LocalDate desde,
+            LocalDate hasta,
+            Long solicitanteId
+    ) {
 
         if (desde.isAfter(hasta)) {
             throw new ReglaNegocioException(
@@ -148,52 +165,60 @@ public class MovimientoService {
             );
         }
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.findByFechaBetween(
                         desde.atStartOfDay(),        // 00:00:00 del primer dia
                         hasta.atTime(23, 59, 59)     // 23:59:59 del ultimo dia
                 )
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // movimientos de un tipo
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> buscarPorTipo(TipoMovimiento tipo) {
+    public List<MovimientoResponse> buscarPorTipo(TipoMovimiento tipo, Long solicitanteId) {
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.findByTipo(tipo)
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // movimientos donde una bodega es origen o destino
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> buscarPorBodega(Long bodegaId) {
+    public List<MovimientoResponse> buscarPorBodega(Long bodegaId, Long solicitanteId) {
 
-        obtenerBodega(bodegaId); // valida que exista
+        obtenerBodega(bodegaId); // revisa que exista
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.movimientosDeBodega(bodegaId)
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // movimientos hechos por un usuario
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> buscarPorUsuario(Long usuarioId) {
+    public List<MovimientoResponse> buscarPorUsuario(Long usuarioId, Long solicitanteId) {
 
-        obtenerUsuario(usuarioId); // valida que exista
+        obtenerUsuario(usuarioId); // revisa que exista
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.findByUsuarioId(usuarioId)
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // los 10 movimientos mas recientes
     @Transactional(readOnly = true)
-    public List<MovimientoResponse> listarRecientes() {
+    public List<MovimientoResponse> listarRecientes(Long solicitanteId) {
 
-        return movimientoMapper.toResponseList(
-                movimientoRepository.findTop10ByOrderByFechaDesc()
-        );
+        return listarTodos(solicitanteId).stream()
+                .limit(10)
+                .toList();
     }
 
     // movimientos de un tipo entre dos fechas, incluyendo los dos dias completos
@@ -201,7 +226,8 @@ public class MovimientoService {
     public List<MovimientoResponse> buscarPorTipoYFechas(
             TipoMovimiento tipo,
             LocalDate desde,
-            LocalDate hasta
+            LocalDate hasta,
+            Long solicitanteId
     ) {
 
         if (tipo == null || desde == null || hasta == null) {
@@ -216,16 +242,44 @@ public class MovimientoService {
             );
         }
 
-        return movimientoMapper.toResponseList(
+        List<MovimientoResponse> movimientos = movimientoMapper.toResponseList(
                 movimientoRepository.findByTipoAndFechaBetween(
                         tipo,
                         desde.atStartOfDay(),        // 00:00:00 del primer dia
                         hasta.atTime(23, 59, 59)     // 23:59:59 del ultimo dia
                 )
         );
+
+        return soloDeSusBodegas(movimientos, solicitanteId);
     }
 
     // ---------- apoyo ----------
+
+    // deja solo los movimientos de las bodegas del usuario
+    // el administrador global ve todos
+    private List<MovimientoResponse> soloDeSusBodegas(
+            List<MovimientoResponse> movimientos,
+            Long solicitanteId
+    ) {
+
+        if (usuarioBodegaRolRepository.existsByUsuarioIdAndRolNombreAndBodegaIsNull(solicitanteId, "ADMIN")) {
+            return movimientos;
+        }
+
+        // bodegas donde trabaja el usuario
+        Set<Long> susBodegas = new HashSet<>();
+        for (UsuarioBodegaRol asignacion : usuarioBodegaRolRepository.findByUsuarioId(solicitanteId)) {
+            if (asignacion.getBodega() != null) {
+                susBodegas.add(asignacion.getBodega().getId());
+            }
+        }
+
+        // la bodega entrega (origen) o recibe (destino)
+        return movimientos.stream()
+                .filter(m -> susBodegas.contains(m.bodegaOrigenId())
+                        || susBodegas.contains(m.bodegaDestinoId()))
+                .toList();
+    }
 
     // revisa que las bodegas correspondan al tipo de movimiento
     private void validarBodegas(TipoMovimiento tipo, Long origenId, Long destinoId) {
@@ -308,7 +362,7 @@ public class MovimientoService {
         }
     }
 
-    // buscar un usuario y validar que exista
+    // buscar un usuario (si no existe, da error)
     private Usuario obtenerUsuario(Long id) {
 
         return usuarioRepository.findById(id)
@@ -317,7 +371,7 @@ public class MovimientoService {
                 ));
     }
 
-    // buscar una bodega y validar que exista
+    // buscar una bodega (si no existe, da error)
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)
@@ -326,7 +380,7 @@ public class MovimientoService {
                 ));
     }
 
-    // buscar un producto y validar que exista
+    // buscar un producto (si no existe, da error)
     private Producto obtenerProducto(Long id) {
 
         return productoRepository.findById(id)

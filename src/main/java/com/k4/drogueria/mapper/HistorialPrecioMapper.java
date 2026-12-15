@@ -9,14 +9,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce entre HistorialPrecio (entidad) y su response
+// Convierte entre HistorialPrecio y los datos que se envian
 // no consulta la base de datos
 @Component
 public class HistorialPrecioMapper {
 
-    // entidad -> response
-    // lee el producto y el usuario que son LAZY
-    // usarlo dentro del service con la sesion abierta
+    // pasa de la tabla a la respuesta
     public HistorialPrecioResponse toResponse(HistorialPrecio historial) {
         Objects.requireNonNull(historial, "El historial no puede ser nulo");
         Producto producto = historial.getProducto();

@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+// Datos para registrar un movimiento
 public record MovimientoRequest(
 
         // NotNull: obligatorio en enums, ids y numeros

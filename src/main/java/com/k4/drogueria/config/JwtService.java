@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
-// Servicio encargado de generar y validar tokens JWT
+// Crea y revisa los tokens JWT
 @Service
 public class JwtService {
 
@@ -26,7 +26,7 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    // Genera un token para el usuario que inicia sesion
+    // Crea el token con el correo y la fecha en que vence
     public String generarToken(String correo) {
 
         Date fechaActual = new Date();
@@ -42,7 +42,7 @@ public class JwtService {
                 .compact();
     }
 
-    // Extrae el correo almacenado en el token
+    // Saca el correo del token
     public String extraerCorreo(String token) {
         return Jwts.parser()
                 .verifyWith(secretKey)
@@ -52,7 +52,7 @@ public class JwtService {
                 .getSubject();
     }
 
-    // Comprueba si el token sigue siendo valido
+    // Dice si el token sirve o no
     public boolean esTokenValido(String token) {
         try {
             extraerCorreo(token);

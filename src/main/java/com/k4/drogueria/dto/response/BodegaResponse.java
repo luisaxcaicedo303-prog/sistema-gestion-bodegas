@@ -2,6 +2,7 @@ package com.k4.drogueria.dto.response;
 
 import java.math.BigDecimal;
 
+// Datos de la bodega que recibe el frontend
 public record BodegaResponse(
         Long id,
         String nombre,

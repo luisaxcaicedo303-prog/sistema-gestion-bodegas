@@ -2,8 +2,8 @@ package com.k4.drogueria.dto.response;
 
 import java.util.List;
 
-// Respuesta del login. Lleva una lista de AsignacionRolResponse
-// porque un usuario puede tener varios roles en distintas bodegas
+// Lo que devuelve el login
+// Trae una lista porque un usuario puede tener varios roles
 
 public record AuthResponse(
         String token,    // el JWT

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// recibe las peticiones HTTP de inventario
+// Recibe las peticiones de inventario
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Inventario", description = "Stock por bodega")
 @RestController
@@ -27,8 +27,11 @@ public class InventarioController {
 
     // GET /inventarios/bodega/1 consultar todo el inventario de la bodega
 
-    @Operation(summary = "Consultar inventario por bodega", description = "Consultar inventario por bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/bodega/{bodegaId}")
+    @Operation(
+            summary = "Inventario de una bodega",
+            description = "Muestra todos los productos de la bodega y cuanto hay de cada uno."
+    )
+    @GetMapping("/bodega/{bodegaId}")
     public ResponseEntity<List<InventarioResponse>> listarPorBodega(
             @PathVariable Long bodegaId
     ) {
@@ -39,8 +42,11 @@ public class InventarioController {
 
     // GET /inventarios/producto/1
     // consultar el stock de un producto en todas las bodegas
-    @Operation(summary = "Consultar inventario por producto", description = "Consultar inventario por producto. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/producto/{productoId}")
+    @Operation(
+            summary = "Un producto en todas las bodegas",
+            description = "Muestra cuanto hay de un producto en cada bodega."
+    )
+    @GetMapping("/producto/{productoId}")
     public ResponseEntity<List<InventarioResponse>> listarPorProducto(
             @PathVariable Long productoId
     ) {
@@ -51,8 +57,11 @@ public class InventarioController {
 
     // GET /inventarios/producto/1/bodega/2
     // consultar la cantidad de un producto en una bodega
-    @Operation(summary = "Consultar stock de un producto en una bodega", description = "Consultar stock de un producto en una bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/producto/{productoId}/bodega/{bodegaId}")
+    @Operation(
+            summary = "Stock de un producto en una bodega",
+            description = "Muestra la cantidad exacta. Si nunca ha tenido stock devuelve 0."
+    )
+    @GetMapping("/producto/{productoId}/bodega/{bodegaId}")
     public ResponseEntity<InventarioResponse> consultar(
             @PathVariable Long productoId,
             @PathVariable Long bodegaId
@@ -64,8 +73,11 @@ public class InventarioController {
 
     // GET /inventarios/stock-bajo?limite=10
     // consultar registros de inventario con stock inferior al limite
-    @Operation(summary = "Consultar inventario con stock bajo", description = "Consultar inventario con stock bajo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/stock-bajo")
+    @Operation(
+            summary = "Stock bajo en todas las bodegas",
+            description = "Muestra los productos con pocas unidades y en que bodega estan. Si no se envia limite usa 10."
+    )
+    @GetMapping("/stock-bajo")
     public ResponseEntity<List<InventarioResponse>> listarStockBajo(
             @RequestParam(defaultValue = "10") Integer limite
     ) {
@@ -76,8 +88,11 @@ public class InventarioController {
 
     // GET /inventarios/bodega/1/stock-bajo?limite=10
     // consultar productos con stock bajo en una bodega especifica
-    @Operation(summary = "Consultar inventario con stock bajo", description = "Consultar inventario con stock bajo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/bodega/{bodegaId}/stock-bajo")
+    @Operation(
+            summary = "Stock bajo de una bodega",
+            description = "Muestra los productos con pocas unidades en la bodega indicada. Si no se envia limite usa 10."
+    )
+    @GetMapping("/bodega/{bodegaId}/stock-bajo")
     public ResponseEntity<List<InventarioResponse>> listarStockBajoPorBodega(
             @PathVariable Long bodegaId,
             @RequestParam(defaultValue = "10") Integer limite
@@ -91,10 +106,12 @@ public class InventarioController {
     }
 
     // GET /inventarios/productos-stock-bajo?limite=10
-    // consultar productos cuyo stock total entre todas las bodegas
-    // sea inferior al limite
-    @Operation(summary = "Consultar inventario con stock bajo", description = "Consultar inventario con stock bajo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/productos-stock-bajo")
+    // productos con stock bajo en al menos una bodega
+    @Operation(
+            summary = "Productos con stock bajo en alguna bodega",
+            description = "Muestra cada producto una sola vez si tiene pocas unidades en al menos una bodega."
+    )
+    @GetMapping("/productos-stock-bajo")
     public ResponseEntity<List<ProductoResponse>> listarProductosConStockBajo(
             @RequestParam(defaultValue = "10") Integer limite
     ) {
@@ -105,8 +122,11 @@ public class InventarioController {
 
     // GET /inventarios/producto/1/stock-total
     // consultar el stock total de un producto en todas las bodegas
-    @Operation(summary = "Consultar stock total de un producto", description = "Consultar stock total de un producto. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/producto/{productoId}/stock-total")
+    @Operation(
+            summary = "Stock total de un producto",
+            description = "Suma lo que hay del producto en todas las bodegas."
+    )
+    @GetMapping("/producto/{productoId}/stock-total")
     public ResponseEntity<Long> stockTotalDeProducto(
             @PathVariable Long productoId
     ) {

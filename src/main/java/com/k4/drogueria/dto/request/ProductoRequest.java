@@ -9,9 +9,10 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+// Datos para crear o editar un producto
 public record ProductoRequest(
 
-        // NotBlank: nombres en formularios  obligatorio | Size: tamaño maximo
+        // NotBlank: obligatorio | Size: tamaño maximo
 
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 120, message = "El nombre admite máximo 120 caracteres")
@@ -29,7 +30,7 @@ public record ProductoRequest(
         @Size(max = 100, message = "La presentación admite máximo 100 caracteres")
         String presentacion,
 
-        // PositiveOrZero: 0 o más | Digits: 8 enteros y 2 decimales, como decimal(10,2)
+        // no puede ser negativo y admite 2 decimales
         @NotNull(message = "El precio es obligatorio")
         @PositiveOrZero(message = "El precio no puede ser negativo")
         @Digits(integer = 8, fraction = 2, message = "El precio admite hasta 8 enteros y 2 decimales")

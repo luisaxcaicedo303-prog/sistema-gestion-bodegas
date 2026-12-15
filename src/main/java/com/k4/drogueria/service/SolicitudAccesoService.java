@@ -1,5 +1,6 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.model.Bodega;
 import com.k4.drogueria.exception.AccesoDenegadoException;
 import com.k4.drogueria.exception.ConflictoException;
 import com.k4.drogueria.exception.RecursoNoEncontradoException;
@@ -24,7 +25,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de aprobacion y rechazo de solicitudes de acceso
+// Reglas de aprobacion y rechazo de solicitudes de acceso
 @Service
 public class SolicitudAccesoService {
 
@@ -134,6 +135,13 @@ public class SolicitudAccesoService {
         asignacion.setBodega(solicitud.getBodega());
 
         usuarioBodegaRolRepository.save(asignacion);
+
+        // si es encargado y la bodega no tiene uno, queda como encargado
+        // (el cambio se guarda solo al terminar el metodo)
+        Bodega bodega = solicitud.getBodega();
+        if ("ENCARGADO_BODEGA".equals(rol.getNombre()) && bodega.getEncargado() == null) {
+            bodega.setEncargado(usuario);
+        }
 
         // actualizar el estado del usuario
         usuario.setEstado(EstadoUsuario.ACTIVO);

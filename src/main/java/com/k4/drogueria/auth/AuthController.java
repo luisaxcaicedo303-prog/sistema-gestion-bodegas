@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Rutas publicas: iniciar sesion y registrarse
+// Login y registro. No piden token
 @Tag(
         name = "Autenticacion",
         description = "Operaciones publicas de inicio de sesion y registro de usuarios"
@@ -45,7 +45,7 @@ public class AuthController {
         this.usuarioService = usuarioService;
     }
 
-    // POST /auth/login
+    // POST /auth/login: entra al sistema y recibe el token
     @Operation(
             summary = "Iniciar sesion y obtener token JWT",
             description = "Valida el correo y la contrasena del usuario. "
@@ -103,7 +103,7 @@ public class AuthController {
         return ResponseEntity.ok(respuesta);
     }
 
-    // POST /auth/register
+    // POST /auth/register: crea la cuenta y queda pendiente de aprobacion
     @Operation(
             summary = "Registrar usuario y crear solicitud de acceso",
             description = "Registra un nuevo usuario, valida que el correo no este "

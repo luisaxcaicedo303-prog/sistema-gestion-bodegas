@@ -13,12 +13,13 @@ import com.k4.drogueria.repository.BodegaRepository;
 import com.k4.drogueria.repository.InventarioRepository;
 import com.k4.drogueria.repository.ProductoRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica del inventario: cuanto hay de cada producto en cada bodega
+// Reglas del inventario: cuanto hay de cada producto en cada bodega
 @Service
 public class InventarioService {
 
@@ -48,7 +49,7 @@ public class InventarioService {
     @Transactional(readOnly = true)
     public List<InventarioResponse> listarPorBodega(Long bodegaId) {
 
-        obtenerBodega(bodegaId); // valida que exista
+        obtenerBodega(bodegaId); // revisa que exista
 
         return inventarioMapper.toResponseList(
                 inventarioRepository.findByBodegaId(bodegaId)
@@ -59,7 +60,7 @@ public class InventarioService {
     @Transactional(readOnly = true)
     public List<InventarioResponse> listarPorProducto(Long productoId) {
 
-        obtenerProducto(productoId); // valida que exista
+        obtenerProducto(productoId); // revisa que exista
 
         return inventarioMapper.toResponseList(
                 inventarioRepository.findByProductoId(productoId)
@@ -98,19 +99,19 @@ public class InventarioService {
     @Transactional(readOnly = true)
     public List<InventarioResponse> listarStockBajoPorBodega(Long bodegaId, Integer limite) {
 
-        obtenerBodega(bodegaId); // valida que exista
+        obtenerBodega(bodegaId); // revisa que exista
 
         return inventarioMapper.toResponseList(
                 inventarioRepository.findByBodegaIdAndCantidadLessThan(bodegaId, limite)
         );
     }
 
-    // productos cuyo stock total (sumando todas las bodegas) es menor al limite
+    // productos con stock bajo en al menos una bodega
     @Transactional(readOnly = true)
     public List<ProductoResponse> listarProductosConStockBajo(Integer limite) {
 
         return productoMapper.toResponseList(
-                inventarioRepository.productosConStockTotalBajo(limite)
+                inventarioRepository.productosConStockBajo(limite)
         );
     }
 
@@ -118,7 +119,7 @@ public class InventarioService {
     @Transactional(readOnly = true)
     public Long stockTotalDeProducto(Long productoId) {
 
-        obtenerProducto(productoId); // valida que exista
+        obtenerProducto(productoId); // revisa que exista
 
         return inventarioRepository.stockTotalPorProducto(productoId);
     }
@@ -128,6 +129,18 @@ public class InventarioService {
     // sube el stock de un producto en una bodega; crea el registro si no existe
     @Transactional
     public void aumentarStock(Producto producto, Bodega bodega, Integer cantidad) {
+
+        // revisa que lo nuevo quepa en la bodega
+        Long ocupado = inventarioRepository.stockTotalDeBodega(bodega.getId());
+        BigDecimal totalNuevo = BigDecimal.valueOf(ocupado + cantidad);
+
+        if (totalNuevo.compareTo(bodega.getCapacidad()) > 0) {
+            throw new ReglaNegocioException(
+                    "No hay espacio suficiente en " + bodega.getNombre()
+                            + " (capacidad: " + bodega.getCapacidad()
+                            + ", ocupado: " + ocupado + ")"
+            );
+        }
 
         Inventario inventario = inventarioRepository
                 .buscarParaActualizar(producto.getId(), bodega.getId())
@@ -170,7 +183,7 @@ public class InventarioService {
 
     // ---------- apoyo ----------
 
-    // buscar un producto y validar que exista
+    // buscar un producto (si no existe, da error)
     private Producto obtenerProducto(Long id) {
 
         return productoRepository.findById(id)
@@ -179,7 +192,7 @@ public class InventarioService {
                 ));
     }
 
-    // buscar una bodega y validar que exista
+    // buscar una bodega (si no existe, da error)
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
+// Ciudad donde esta la bodega
 @Entity
 @Table(name = "ciudad")
 @Getter

@@ -36,7 +36,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// contiene la logica de las solicitudes de transferencia entre bodegas
+// Reglas de las solicitudes de transferencia entre bodegas
 @Service
 public class SolicitudService {
 
@@ -269,11 +269,11 @@ public class SolicitudService {
                 detallesMovimiento
         );
 
-        // MovimientoService se encarga de validar y actualizar las existencias
+        // aqui se revisa y se mueve el stock
         MovimientoResponse movimientoResponse =
                 movimientoService.registrar(movimientoRequest, usuarioId);
 
-        // recuperar el movimiento generado para asociarlo a la solicitud
+        // busca el movimiento creado para unirlo a la solicitud
         Movimiento movimiento = movimientoRepository.findById(
                 movimientoResponse.id()
         ).orElseThrow(() -> new IllegalStateException(
@@ -485,7 +485,7 @@ public class SolicitudService {
         }
     }
 
-    // agregar la observacion de respuesta sin perder la observacion original
+    // agrega la respuesta sin borrar la observacion original
     private void actualizarObservacion(
             SolicitudTransferencia solicitud,
             String observacionRespuesta

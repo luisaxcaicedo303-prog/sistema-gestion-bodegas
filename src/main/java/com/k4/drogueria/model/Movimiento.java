@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+// Entrada, salida o transferencia de productos
 @Entity
 @Table(name = "movimiento")
 @Getter
@@ -57,7 +58,7 @@ public class Movimiento extends EntidadAuditable {
     // agrega un producto al movimiento y los deja unidos
 
     public void agregarDetalle(DetalleMovimiento detalle) {
-        // deja las dos puntas conectadas
+        // une el producto con su registro principal
         detalle.setMovimiento(this);
         detalles.add(detalle);
     }

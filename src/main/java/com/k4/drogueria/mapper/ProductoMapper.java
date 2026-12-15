@@ -9,19 +9,19 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce entre Producto (entidad) y sus DTO
+// Convierte entre Producto y los datos que se reciben o se envian
 // no consulta la base: la categoria llega ya buscada
 @Component
 public class ProductoMapper {
 
-    // request -> entidad nueva (crear)
+    // pasa los datos recibidos a un registro nuevo (crear)
     public Producto toEntity(ProductoRequest request, Categoria categoria) {
         Producto producto = new Producto();
         updateEntity(producto, request, categoria);
         return producto;
     }
 
-    // request -> entidad existente (editar)
+    // pasa los datos recibidos a un registro que ya existe (editar)
     // el id no se toca
     // el motivo no se guarda aqui: es del historial de precios y lo usa el service
 
@@ -37,9 +37,7 @@ public class ProductoMapper {
         producto.setPrecio(request.precio());
     }
 
-    // entidad -> response
-    // lee la categoria que es LAZY
-    // usarlo dentro del service con la sesion abierta
+    // pasa de la tabla a la respuesta
     public ProductoResponse toResponse(Producto producto) {
         Objects.requireNonNull(producto, "El producto no puede ser nulo");
         Categoria categoria = producto.getCategoria();

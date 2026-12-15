@@ -8,7 +8,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
-// entrega el usuario que hizo la peticion, tomado del token
+// Dice que usuario esta haciendo la peticion
 @Component
 public class UsuarioActual {
 
@@ -18,7 +18,7 @@ public class UsuarioActual {
         this.usuarioRepository = usuarioRepository;
     }
 
-    // id del usuario logueado (el JwtFilter guarda su correo en el contexto)
+    // Devuelve el id del usuario del token
     public Long id() {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
         Object principal = autenticacion == null ? null : autenticacion.getPrincipal();

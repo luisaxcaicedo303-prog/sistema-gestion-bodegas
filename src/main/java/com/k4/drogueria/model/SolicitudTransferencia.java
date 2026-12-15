@@ -70,7 +70,7 @@ public class SolicitudTransferencia extends EntidadAuditable {
     // agrega un producto a la solicitud y los deja unidos
 
     public void agregarDetalle(DetalleSolicitud detalle) {
-        // deja las dos puntas conectadas
+        // une el producto con su registro principal
         detalle.setSolicitud(this);
         detalles.add(detalle);
     }

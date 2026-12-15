@@ -17,8 +17,8 @@ import lombok.Setter;
                 )
         }
 )
-// Un producto no podrá tener dos registros
-// de inventario en la misma bodega, Si podra existir en diferentes bodegas
+// El producto no se repite en la misma bodega
+// pero si puede estar en varias bodegas
 
 @Getter
 @Setter

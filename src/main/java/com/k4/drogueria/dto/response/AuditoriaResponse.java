@@ -2,7 +2,7 @@ package com.k4.drogueria.dto.response;
 import com.k4.drogueria.model.enums.TipoOperacion;
 
 import java.time.LocalDateTime;
-// No hay AuditoriaRequest. Nadie crea auditorías desde el frontend: las genera el sistema
+// No hay request porque la auditoria la crea el sistema, no el usuario
 
 public record AuditoriaResponse(
         Long id,

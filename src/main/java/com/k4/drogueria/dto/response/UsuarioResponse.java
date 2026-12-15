@@ -5,6 +5,7 @@ import com.k4.drogueria.model.enums.EstadoUsuario;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Datos del usuario que recibe el frontend, sin la contraseña
 public record UsuarioResponse(
         Long id,
         String nombre,

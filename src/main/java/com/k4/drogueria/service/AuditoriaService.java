@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-// contiene la logica de consulta de la auditoria
+// Consultas de la auditoria
 // solo consulta: nadie crea, edita ni borra auditorias desde aqui
 // el admin global ve todo; el admin o auditor de una bodega ve lo de su bodega
 @Service
@@ -151,8 +151,8 @@ public class AuditoriaService {
 
     // ---------- alcance ----------
 
-    // ids de los usuarios cuyas acciones puede ver el solicitante
-    // null significa "todas": es el alcance del admin global y del auditor global
+    // dice de que usuarios puede ver cambios
+    // null = puede ver todo (admin global)
     private Set<Long> usuariosVisibles(Long solicitanteId) {
 
         if (usuarioBodegaRolRepository.existsByUsuarioIdAndRolNombreAndBodegaIsNull(solicitanteId, "ADMIN")
@@ -179,7 +179,7 @@ public class AuditoriaService {
         return visibles;
     }
 
-    // deja solo las auditorias hechas por usuarios del alcance
+    // quita lo que no le corresponde ver
     private List<AuditoriaResponse> aplicarAlcance(List<AuditoriaResponse> lista, Set<Long> visibles) {
 
         if (visibles == null) {

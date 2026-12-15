@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Grupo del producto, por ejemplo Analgesicos
 @Entity
 @Table(name = "categoria")
 @Getter

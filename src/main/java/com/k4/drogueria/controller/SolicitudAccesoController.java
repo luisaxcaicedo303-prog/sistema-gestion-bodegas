@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Aprueba o rechaza a las personas que se registran
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Solicitudes de acceso", description = "Aprobacion de usuarios nuevos")
 @RestController
@@ -33,8 +34,11 @@ public class SolicitudAccesoController {
     }
 
     // Consultar solicitudes pendientes de una bodega
-    @Operation(summary = "Consultar solicitudes de acceso pendientes", description = "Consultar solicitudes de acceso pendientes. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/bodega/{bodegaId}/pendientes")
+    @Operation(
+            summary = "Accesos pendientes de una bodega",
+            description = "Muestra las personas que esperan aprobacion en la bodega. Solo el admin de esa bodega o el admin global."
+    )
+    @GetMapping("/bodega/{bodegaId}/pendientes")
     public ResponseEntity<List<SolicitudAccesoResponse>> listarPendientesDeBodega(
             @PathVariable Long bodegaId
     ) {
@@ -50,8 +54,11 @@ public class SolicitudAccesoController {
     }
 
     // Consultar todas las solicitudes pendientes (admin global)
-    @Operation(summary = "Consultar solicitudes de acceso pendientes", description = "Consultar solicitudes de acceso pendientes. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/pendientes")
+    @Operation(
+            summary = "Todos los accesos pendientes",
+            description = "Solo el administrador global. Muestra las solicitudes de todas las bodegas."
+    )
+    @GetMapping("/pendientes")
     public ResponseEntity<List<SolicitudAccesoResponse>> listarTodasPendientes() {
         Long administradorId = usuarioActual.id();
 
@@ -62,8 +69,11 @@ public class SolicitudAccesoController {
     }
 
     // Aprobar una solicitud y asignar un rol
-    @Operation(summary = "Aprobar solicitud de acceso", description = "Aprobar solicitud de acceso. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@PutMapping("/{solicitudId}/aprobar")
+    @Operation(
+            summary = "Aprobar un acceso",
+            description = "Activa al usuario y le da el rol elegido. Solo el admin global puede dar el rol ADMIN."
+    )
+    @PutMapping("/{solicitudId}/aprobar")
     public ResponseEntity<SolicitudAccesoResponse> aprobar(
             @PathVariable Long solicitudId,
             @Valid @RequestBody SolicitudAprobacionRequest request
@@ -81,8 +91,11 @@ public class SolicitudAccesoController {
     }
 
     // Rechazar una solicitud
-    @Operation(summary = "Rechazar solicitud de acceso", description = "Rechazar solicitud de acceso. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@PutMapping("/{solicitudId}/rechazar")
+    @Operation(
+            summary = "Rechazar un acceso",
+            description = "Rechaza la solicitud. Se puede escribir el motivo."
+    )
+    @PutMapping("/{solicitudId}/rechazar")
     public ResponseEntity<SolicitudAccesoResponse> rechazar(
             @PathVariable Long solicitudId,
             @RequestBody(required = false) @Valid SolicitudRevisionRequest request

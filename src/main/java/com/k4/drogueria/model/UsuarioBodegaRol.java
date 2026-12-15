@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
+// Dice que rol tiene un usuario y en que bodega
 @Entity
 @Table(name = "usuario_bodega_rol")
 @Getter

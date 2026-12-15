@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+// Producto del catalogo. El stock esta en Inventario, por bodega
 @Entity
 @Table(name = "producto")
 @Getter

@@ -17,7 +17,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-// Configuracion general de seguridad de la aplicacion
+// Seguridad del proyecto: que rutas son publicas y cuales piden token
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -37,60 +37,60 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
     }
 
-    // Define que rutas son publicas y cuales necesitan autenticacion
+    // Reglas de acceso
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                // Permite las peticiones del frontend (CORS)
+                // Deja que el frontend se conecte
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-                // Desactiva CSRF porque trabajamos con JWT
+                // No se necesita CSRF porque usamos token
                 .csrf(csrf -> csrf.disable())
 
-                // Sin sesiones: cada peticion trae su token
+                // No guarda sesiones: cada peticion trae su token
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // Errores de seguridad en JSON: 401 sin token y 403 sin permiso
+                // Errores en JSON: 401 sin token y 403 sin permiso
                 .exceptionHandling(error -> error
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
                 )
 
-                // Define los permisos de acceso a los endpoints
+                // Permisos de cada ruta
                 .authorizeHttpRequests(auth -> auth
 
-                        // Permite las peticiones OPTIONS del navegador
+                        // El navegador pregunta primero con OPTIONS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Rutas publicas: login y registro
+                        // Login y registro son publicos
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/auth/login",
                                 "/auth/register"
                         ).permitAll()
 
-                        // Listas del formulario de registro: ciudades y bodegas
+                        // Ciudades y bodegas para el formulario de registro
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/catalogos/ciudades",
                                 "/catalogos/bodegas"
                         ).permitAll()
 
-                        // Documentacion de la API
+                        // Swagger
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        // Todo lo demas requiere un token valido
+                        // Lo demas pide token
                         .anyRequest().authenticated()
                 )
 
-                // El JwtFilter lee el token antes que el filtro de login de Spring
+                // Primero se revisa el token
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -99,18 +99,19 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Configura la comunicacion entre el frontend y Spring Boot
+    // Dice desde que paginas se puede usar el backend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuracion = new CorsConfiguration();
 
-        // React (5173) y Live Server (5500) para el frontend HTML
-        configuracion.setAllowedOrigins(
+        // React local, Live Server y Vercel
+        configuracion.setAllowedOriginPatterns(
                 List.of(
                         "http://localhost:5173",
                         "http://localhost:5500",
-                        "http://127.0.0.1:5500"
+                        "http://127.0.0.1:5500",
+                        "https://*.vercel.app"
                 )
         );
 

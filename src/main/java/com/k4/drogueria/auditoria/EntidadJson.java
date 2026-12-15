@@ -16,12 +16,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
-// convierte una entidad en un JSON simple para guardarlo en la auditoria
-//  - las relaciones (ManyToOne) se guardan solo con su id: "bodegaId": 3
-//  - las listas (OneToMany) no se incluyen: cada hijo se audita por su cuenta
-//  - los campos con @NoAuditar o @Transient se omiten
-// Se arma a mano (sin Jackson) para no depender de la version de la libreria
-// y para no tocar relaciones perezosas, que dispararian consultas en pleno flush
+// Convierte un registro en texto JSON para guardarlo en la auditoria
+// De las relaciones solo guarda el id, por ejemplo "bodegaId": 3
+// No incluye las listas ni los campos con @NoAuditar
 
 final class EntidadJson {
 
@@ -33,8 +30,7 @@ final class EntidadJson {
 
     static String convertir(Object entidad) {
 
-        // TreeMap: el orden de los campos siempre es el mismo,
-        // asi dos fotos iguales dan exactamente el mismo texto
+        // ordena los campos para poder comparar el antes y el despues
         Map<String, String> valores = new TreeMap<>();
 
         for (Field campo : camposDe(entidad.getClass())) {
@@ -57,7 +53,7 @@ final class EntidadJson {
         return json.append('}').toString();
     }
 
-    // id de una entidad; si es un proxy perezoso lo lee sin ir a la base de datos
+    // saca el id de un registro
     static Object idDe(Object entidad) {
 
         if (entidad instanceof HibernateProxy proxy) {
@@ -81,7 +77,7 @@ final class EntidadJson {
         }
 
         if (valor instanceof BigDecimal numero) {
-            // 4500.00 y 4500 son el mismo precio: no deben verse como un cambio
+            // 4500.00 y 4500 son el mismo precio
             return numero.stripTrailingZeros().toPlainString();
         }
 
@@ -109,7 +105,7 @@ final class EntidadJson {
 
         List<Field> campos = new ArrayList<>();
 
-        // recorre la clase y sus padres hasta llegar a Object
+        // busca los campos de la clase y de su clase padre
         for (Class<?> actual = clase; actual != null && actual != Object.class; actual = actual.getSuperclass()) {
             for (Field campo : actual.getDeclaredFields()) {
 
@@ -154,7 +150,7 @@ final class EntidadJson {
         }
     }
 
-    // texto entre comillas con los caracteres especiales escapados
+    // pone el texto entre comillas sin dañar el JSON
     private static String texto(String valor) {
 
         StringBuilder salida = new StringBuilder("\"");

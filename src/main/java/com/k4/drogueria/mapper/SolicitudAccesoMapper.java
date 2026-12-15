@@ -10,7 +10,7 @@ import java.util.Objects;
 @Component
 public class SolicitudAccesoMapper {
 
-    // convierte una solicitud en su DTO de respuesta
+    // convierte una solicitud en la respuesta
     public SolicitudAccesoResponse toResponse(SolicitudAcceso solicitud) {
 
         Objects.requireNonNull(solicitud, "La solicitud no puede ser nula");

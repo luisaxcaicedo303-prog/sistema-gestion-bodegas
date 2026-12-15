@@ -10,19 +10,19 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce entre Bodega (entidad) y sus DTO
+// Convierte entre Bodega y los datos que se reciben o se envian
 // no consulta la base: ciudad y encargado llegan ya buscados
 @Component
 public class BodegaMapper {
 
-    // request -> entidad nueva (crear)
+    // pasa los datos recibidos a un registro nuevo (crear)
     public Bodega toEntity(BodegaRequest request, Ciudad ciudad, Usuario encargado) {
         Bodega bodega = new Bodega();
         updateEntity(bodega, request, ciudad, encargado);
         return bodega;
     }
 
-    // request -> entidad existente (editar)
+    // pasa los datos recibidos a un registro que ya existe (editar)
     // el id no se toca
     // si no llega encargado la bodega queda sin encargado
     public void updateEntity(Bodega bodega, BodegaRequest request, Ciudad ciudad, Usuario encargado) {
@@ -37,9 +37,7 @@ public class BodegaMapper {
         bodega.setEncargado(encargado);   // puede ser null
     }
 
-    // entidad -> response
-    // lee ciudad, departamento y encargado que son LAZY
-    // usarlo dentro del service con la sesion abierta
+    // pasa de la tabla a la respuesta
     public BodegaResponse toResponse(Bodega bodega) {
         Objects.requireNonNull(bodega, "La bodega no puede ser nula");
         Ciudad ciudad = bodega.getCiudad();
@@ -62,7 +60,7 @@ public class BodegaMapper {
         return bodegas.stream().map(this::toResponse).toList();
     }
 
-    // se mueve a UsuarioMapper cuando exista
+    // une el nombre y el apellido
     private String nombreCompleto(Usuario usuario) {
         return usuario.getNombre() + " " + usuario.getApellido();
     }

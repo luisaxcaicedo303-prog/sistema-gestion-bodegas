@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-// recibe las peticiones HTTP de auditoria
+// Recibe las peticiones de auditoria
 @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Auditoria", description = "Consulta del historial de cambios")
@@ -36,8 +36,11 @@ public class AuditoriaController {
 
     // GET /auditoria
     // consultar las auditorias de su alcance
-    @Operation(summary = "Consultar registros de auditoria", description = "Consultar registros de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping
+    @Operation(
+            summary = "Ver toda la auditoria",
+            description = "Muestra los cambios hechos en el sistema, del mas reciente al mas antiguo. Pueden usarlo administradores y auditores; cada uno ve lo de su bodega y el admin global ve todo."
+    )
+    @GetMapping
     public ResponseEntity<List<AuditoriaResponse>> listarTodas() {
         return ResponseEntity.ok(
                 auditoriaService.listarTodas(usuarioActual.id())
@@ -46,8 +49,11 @@ public class AuditoriaController {
 
     // GET /auditoria/1
     // consultar una auditoria por su ID
-    @Operation(summary = "Consultar un registro de auditoria", description = "Consultar un registro de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/{id}")
+    @Operation(
+            summary = "Ver una auditoria",
+            description = "Muestra un cambio con sus valores de antes y despues. Si no existe responde 404."
+    )
+    @GetMapping("/{id}")
     public ResponseEntity<AuditoriaResponse> buscarPorId(
             @PathVariable Long id
     ) {
@@ -58,8 +64,11 @@ public class AuditoriaController {
 
     // GET /auditoria/filtrar?usuarioId=1&tipo=INSERTAR
     // filtrar por usuario, tipo de operacion o ambos
-    @Operation(summary = "Filtrar registros de auditoria", description = "Filtrar registros de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/filtrar")
+    @Operation(
+            summary = "Filtrar auditoria por usuario o tipo",
+            description = "Filtra por usuario, por tipo de operacion (INSERTAR, ACTUALIZAR, BORRAR) o por los dos. Los filtros son opcionales."
+    )
+    @GetMapping("/filtrar")
     public ResponseEntity<List<AuditoriaResponse>> filtrar(
             @RequestParam(required = false) Long usuarioId,
             @RequestParam(required = false) TipoOperacion tipo
@@ -71,8 +80,11 @@ public class AuditoriaController {
 
     // GET /auditoria/registro?entidad=producto&entidadId=1
     // consultar el historial de cambios de un registro
-    @Operation(summary = "Consultar auditoria por registro", description = "Consultar auditoria por registro. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/registro")
+    @Operation(
+            summary = "Ver el historial de un registro",
+            description = "Muestra todos los cambios de un solo registro. Ejemplo: entidad=producto y entidadId=1."
+    )
+    @GetMapping("/registro")
     public ResponseEntity<List<AuditoriaResponse>> historialDeRegistro(
             @RequestParam String entidad,
             @RequestParam Long entidadId
@@ -84,8 +96,11 @@ public class AuditoriaController {
 
     // GET /auditoria/fechas?desde=2026-12-01&hasta=2026-12-09
     // consultar auditorias entre dos fechas
-    @Operation(summary = "Consultar auditoria por fechas", description = "Consultar auditoria por fechas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/fechas")
+    @Operation(
+            summary = "Filtrar auditoria por fechas",
+            description = "Muestra los cambios hechos entre dos fechas. Formato: 2026-12-01."
+    )
+    @GetMapping("/fechas")
     public ResponseEntity<List<AuditoriaResponse>> buscarPorRangoDeFechas(
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

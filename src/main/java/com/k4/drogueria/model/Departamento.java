@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Departamento al que pertenece la ciudad
 @Entity
 @Table(name = "departamento")
 @Setter

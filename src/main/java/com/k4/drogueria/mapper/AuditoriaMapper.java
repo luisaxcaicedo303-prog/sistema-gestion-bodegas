@@ -8,12 +8,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce Auditoria (entidad) a AuditoriaResponse
+// Convierte Auditoria a AuditoriaResponse
 // no registra ni modifica auditorias
 @Component
 public class AuditoriaMapper {
 
-    // entidad -> response
+    // pasa de la tabla a la respuesta
     public AuditoriaResponse toResponse(Auditoria auditoria) {
 
         Objects.requireNonNull(auditoria, "La auditoria no puede ser nula");

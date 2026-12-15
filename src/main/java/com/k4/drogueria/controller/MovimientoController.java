@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-// recibe las peticiones HTTP de movimientos
+// Recibe las peticiones de movimientos
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Movimientos", description = "Entradas, salidas y transferencias")
 @RestController
@@ -40,8 +40,11 @@ public class MovimientoController {
     // POST /movimientos
     // registrar una entrada, salida o transferencia
     @PreAuthorize("hasAnyRole('ADMIN','ENCARGADO_BODEGA','EMPLEADO')")
-    @Operation(summary = "Registrar entrada, salida o transferencia", description = "Registrar entrada, salida o transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@PostMapping
+    @Operation(
+            summary = "Registrar un movimiento",
+            description = "ENTRADA: solo bodega destino. SALIDA: solo bodega origen. TRANSFERENCIA: las dos. Actualiza el stock solo. Si no hay stock o espacio responde 400. El auditor no puede registrar."
+    )
+    @PostMapping
     public ResponseEntity<MovimientoResponse> registrar(
             @Valid @RequestBody MovimientoRequest request
     ) {
@@ -53,32 +56,41 @@ public class MovimientoController {
     }
 
     // GET /movimientos
-    // consultar todos los movimientos, del mas reciente al mas antiguo
-    @Operation(summary = "Listar movimientos", description = "Listar movimientos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping
+    // cada usuario ve solo los de su bodega; el admin global ve todos
+    @Operation(
+            summary = "Listar movimientos",
+            description = "El admin global ve todos. Los demas solo ven los movimientos de su bodega."
+    )
+    @GetMapping
     public ResponseEntity<List<MovimientoResponse>> listarTodos() {
 
         return ResponseEntity.ok(
-                movimientoService.listarTodos()
+                movimientoService.listarTodos(usuarioActual.id())
         );
     }
 
     // GET /movimientos/5
     // consultar un movimiento por su id
-    @Operation(summary = "Consultar detalle de un movimiento", description = "Consultar detalle de un movimiento. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/{id}")
+    @Operation(
+            summary = "Ver un movimiento",
+            description = "Muestra un movimiento con sus productos y cantidades. Si no existe responde 404."
+    )
+    @GetMapping("/{id}")
     public ResponseEntity<MovimientoResponse> buscarPorId(
             @PathVariable Long id
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorId(id)
+                movimientoService.buscarPorId(id, usuarioActual.id())
         );
     }
 
     // GET /movimientos/fechas?desde=2026-12-01&hasta=2026-12-09
     // consultar movimientos entre dos fechas
-    @Operation(summary = "Consultar movimientos por rango de fechas", description = "Consultar movimientos por rango de fechas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/fechas")
+    @Operation(
+            summary = "Movimientos entre dos fechas",
+            description = "Filtra por rango de fechas (BETWEEN). Formato: 2026-12-01."
+    )
+    @GetMapping("/fechas")
     public ResponseEntity<List<MovimientoResponse>> buscarPorRangoDeFechas(
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -89,57 +101,72 @@ public class MovimientoController {
             LocalDate hasta
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorRangoDeFechas(desde, hasta)
+                movimientoService.buscarPorRangoDeFechas(desde, hasta, usuarioActual.id())
         );
     }
 
     // GET /movimientos/tipo/ENTRADA
     // consultar movimientos segun su tipo
-    @Operation(summary = "Consultar movimientos por tipo", description = "Consultar movimientos por tipo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/tipo/{tipo}")
+    @Operation(
+            summary = "Movimientos por tipo",
+            description = "Filtra por ENTRADA, SALIDA o TRANSFERENCIA."
+    )
+    @GetMapping("/tipo/{tipo}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorTipo(
             @PathVariable TipoMovimiento tipo
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorTipo(tipo)
+                movimientoService.buscarPorTipo(tipo, usuarioActual.id())
         );
     }
 
     // GET /movimientos/bodega/1
     // consultar movimientos donde una bodega sea origen o destino
-    @Operation(summary = "Consultar movimientos por bodega", description = "Consultar movimientos por bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/bodega/{bodegaId}")
+    @Operation(
+            summary = "Movimientos de una bodega",
+            description = "Muestra los movimientos donde la bodega entrega o recibe."
+    )
+    @GetMapping("/bodega/{bodegaId}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorBodega(
             @PathVariable Long bodegaId
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorBodega(bodegaId)
+                movimientoService.buscarPorBodega(bodegaId, usuarioActual.id())
         );
     }
 
     // GET /movimientos/usuario/1
     // consultar movimientos realizados por un usuario
-    @Operation(summary = "Consultar movimientos por usuario", description = "Consultar movimientos por usuario. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/usuario/{usuarioId}")
+    @Operation(
+            summary = "Movimientos de un usuario",
+            description = "Muestra los movimientos que registro el usuario indicado."
+    )
+    @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorUsuario(
             @PathVariable Long usuarioId
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorUsuario(usuarioId)
+                movimientoService.buscarPorUsuario(usuarioId, usuarioActual.id())
         );
     }
 
     // GET /movimientos/recientes -> los 10 ultimos
-    @Operation(summary = "Consultar movimientos recientes", description = "Consultar movimientos recientes. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/recientes")
+    @Operation(
+            summary = "Ultimos 10 movimientos",
+            description = "Muestra los 10 movimientos mas nuevos."
+    )
+    @GetMapping("/recientes")
     public ResponseEntity<List<MovimientoResponse>> listarRecientes() {
-        return ResponseEntity.ok(movimientoService.listarRecientes());
+        return ResponseEntity.ok(movimientoService.listarRecientes(usuarioActual.id()));
     }
 
     // GET /movimientos/filtrar?tipo=ENTRADA&desde=2026-12-01&hasta=2026-12-31
     // movimientos de un tipo entre dos fechas
-    @Operation(summary = "Filtrar movimientos", description = "Filtrar movimientos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/filtrar")
+    @Operation(
+            summary = "Movimientos por tipo y fechas",
+            description = "Filtra por tipo y rango de fechas al mismo tiempo."
+    )
+    @GetMapping("/filtrar")
     public ResponseEntity<List<MovimientoResponse>> filtrar(
             @RequestParam TipoMovimiento tipo,
 
@@ -152,7 +179,7 @@ public class MovimientoController {
             LocalDate hasta
     ) {
         return ResponseEntity.ok(
-                movimientoService.buscarPorTipoYFechas(tipo, desde, hasta)
+                movimientoService.buscarPorTipoYFechas(tipo, desde, hasta, usuarioActual.id())
         );
     }
 }

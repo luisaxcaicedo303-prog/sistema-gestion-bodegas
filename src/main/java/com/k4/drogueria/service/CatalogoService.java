@@ -2,12 +2,14 @@ package com.k4.drogueria.service;
 
 import com.k4.drogueria.exception.RecursoNoEncontradoException;
 import com.k4.drogueria.exception.ReglaNegocioException;
+import com.k4.drogueria.dto.request.CiudadRequest;
 import com.k4.drogueria.dto.response.CatalogoResponse;
 import com.k4.drogueria.dto.response.CiudadResponse;
 import com.k4.drogueria.mapper.CatalogoMapper;
 import com.k4.drogueria.mapper.CiudadMapper;
 import com.k4.drogueria.model.Bodega;
 import com.k4.drogueria.model.Ciudad;
+import com.k4.drogueria.model.Departamento;
 import com.k4.drogueria.repository.BodegaRepository;
 import com.k4.drogueria.repository.CategoriaRepository;
 import com.k4.drogueria.repository.CiudadRepository;
@@ -20,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 
-// contiene las consultas de catalogos del sistema
+// Consultas de catalogos del sistema
 @Service
 public class CatalogoService {
 
@@ -48,6 +50,34 @@ public class CatalogoService {
         this.bodegaRepository = bodegaRepository;
         this.ciudadMapper = ciudadMapper;
         this.catalogoMapper = catalogoMapper;
+    }
+
+    // guardar una ciudad; si ya existe, devuelve la que esta guardada
+    @Transactional
+    public CiudadResponse guardarCiudad(CiudadRequest request) {
+
+        String nombreCiudad = request.nombre().strip();
+        String nombreDepartamento = request.departamento().strip();
+
+        // busca el departamento; si no existe, lo crea
+        Departamento departamento = departamentoRepository.findByNombre(nombreDepartamento)
+                .orElseGet(() -> {
+                    Departamento nuevo = new Departamento();
+                    nuevo.setNombre(nombreDepartamento);
+                    return departamentoRepository.save(nuevo);
+                });
+
+        // busca la ciudad; si no existe, la crea
+        Ciudad ciudad = ciudadRepository
+                .findByNombreAndDepartamentoId(nombreCiudad, departamento.getId())
+                .orElseGet(() -> {
+                    Ciudad nueva = new Ciudad();
+                    nueva.setNombre(nombreCiudad);
+                    nueva.setDepartamento(departamento);
+                    return ciudadRepository.save(nueva);
+                });
+
+        return ciudadMapper.toResponse(ciudad);
     }
 
     // consultar todas las ciudades

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
+// Consultas de las solicitudes de acceso
 public interface SolicitudAccesoRepository
         extends JpaRepository<SolicitudAcceso, Long> {
 

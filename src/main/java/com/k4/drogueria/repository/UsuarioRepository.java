@@ -10,15 +10,15 @@ import java.util.Optional;
 // consulta y guarda usuarios
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    // Busqueda: busca por correo (login)
+    // Busca por correo (login)
     Optional<Usuario> findByCorreo(String correo);
 
-    // Existencia: dice si el correo ya esta registrado (boolean)
+    // Dice si el correo ya esta registrado (boolean)
     boolean existsByCorreo(String correo);
 
-    // Busqueda + OrderBy: usuarios en un estado, los mas antiguos primero
+    // Usuarios en un estado, los mas antiguos primero
     List<Usuario> findByEstadoOrderByFechaRegistroAsc(EstadoUsuario estado);
 
-    // Conteo: cuantos usuarios hay en un estado, ej. pendientes (long)
+    // Cuantos usuarios hay en un estado, ej. pendientes (long)
     long countByEstado(EstadoUsuario estado);
 }

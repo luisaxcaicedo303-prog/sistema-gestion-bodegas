@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Rol del usuario: ADMIN, ENCARGADO_BODEGA, AUDITOR o EMPLEADO
 @Entity
 @Table(name = "rol")
 @Setter

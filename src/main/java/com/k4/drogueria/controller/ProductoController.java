@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// recibe las peticiones HTTP de productos y las pasa al service
+// Recibe las peticiones de productos y las pasa al service
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Productos", description = "Gestion de productos y precios")
 @RestController
@@ -43,8 +43,11 @@ public class ProductoController {
 
     // POST /productos -> crear
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @Operation(summary = "Registrar producto", description = "Registrar producto. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@PostMapping
+    @Operation(
+            summary = "Crear un producto",
+            description = "Solo el administrador global. No se repite el mismo nombre, marca y presentacion. Responde 201 si se crea."
+    )
+    @PostMapping
     public ResponseEntity<ProductoResponse> registrar(
             @Valid @RequestBody ProductoRequest request
     ) {
@@ -54,22 +57,31 @@ public class ProductoController {
     }
 
     // GET /productos -> listar todos
-    @Operation(summary = "Listar productos", description = "Listar productos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping
+    @Operation(
+            summary = "Listar productos",
+            description = "Muestra todos los productos ordenados por nombre. Cualquier usuario con sesion."
+    )
+    @GetMapping
     public ResponseEntity<List<ProductoResponse>> listarTodos() {
         return ResponseEntity.ok(productoService.listarTodos());
     }
 
     // GET /productos/3 -> un producto
-    @Operation(summary = "Consultar producto por ID", description = "Consultar producto por ID. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/{id}")
+    @Operation(
+            summary = "Ver un producto",
+            description = "Busca un producto por su id. Si no existe responde 404."
+    )
+    @GetMapping("/{id}")
     public ResponseEntity<ProductoResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(productoService.buscarPorId(id));
     }
 
     // GET /productos/categoria/2 -> productos de una categoria
-    @Operation(summary = "Consultar productos por categoria", description = "Consultar productos por categoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/categoria/{categoriaId}")
+    @Operation(
+            summary = "Productos de una categoria",
+            description = "Muestra los productos de la categoria indicada."
+    )
+    @GetMapping("/categoria/{categoriaId}")
     public ResponseEntity<List<ProductoResponse>> buscarPorCategoria(
             @PathVariable Long categoriaId
     ) {
@@ -77,8 +89,11 @@ public class ProductoController {
     }
 
     // GET /productos/buscar?nombre=ibu -> por nombre
-    @Operation(summary = "Buscar productos", description = "Buscar productos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/buscar")
+    @Operation(
+            summary = "Buscar productos por nombre",
+            description = "Busca con una parte del nombre. Ejemplo: nombre=ibu."
+    )
+    @GetMapping("/buscar")
     public ResponseEntity<List<ProductoResponse>> buscarPorNombre(
             @RequestParam String nombre
     ) {
@@ -86,8 +101,11 @@ public class ProductoController {
     }
 
     // GET /productos/precio?minimo=5000&maximo=10000 -> por rango de precio
-    @Operation(summary = "Filtrar productos por precio", description = "Busca productos cuyo nombre contiene el texto enviado en el parametro nombre.")
-@GetMapping("/precio")
+    @Operation(
+            summary = "Productos por rango de precio",
+            description = "Muestra los productos entre un precio minimo y un maximo."
+    )
+    @GetMapping("/precio")
     public ResponseEntity<List<ProductoResponse>> buscarPorRangoDePrecio(
             @RequestParam BigDecimal minimo,
             @RequestParam BigDecimal maximo
@@ -98,16 +116,22 @@ public class ProductoController {
     }
 
     // GET /productos/mas-caros -> los 5 de mayor precio
-    @Operation(summary = "Consultar productos de mayor precio", description = "Devuelve los cinco productos con el precio mas alto registrados en el catalogo.")
-@GetMapping("/mas-caros")
+    @Operation(
+            summary = "Los 5 productos mas caros",
+            description = "Muestra los cinco productos de mayor precio."
+    )
+    @GetMapping("/mas-caros")
     public ResponseEntity<List<ProductoResponse>> listarMasCaros() {
         return ResponseEntity.ok(productoService.listarMasCaros());
     }
 
     // GET /productos/stock-bajo -> productos con menos de 10 unidades (punto 6)
     // GET /productos/stock-bajo?limite=20 -> con otro limite
-    @Operation(summary = "Consultar productos con stock bajo", description = "Devuelve productos cuyo stock disponible esta por debajo del limite indicado. Si no se envia limite, se utiliza 10 unidades.")
-@GetMapping("/stock-bajo")
+    @Operation(
+            summary = "Productos con stock bajo",
+            description = "Muestra los productos con menos de 10 unidades en al menos una bodega. El limite se puede cambiar."
+    )
+    @GetMapping("/stock-bajo")
     public ResponseEntity<List<ProductoResponse>> listarStockBajo(
             @RequestParam(defaultValue = "10") Integer limite
     ) {
@@ -116,8 +140,11 @@ public class ProductoController {
 
     // GET /productos/3/historial-precios -> cambios de precio de un producto
     @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
-    @Operation(summary = "Filtrar productos por precio", description = "Filtrar productos por precio. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/{id}/historial-precios")
+    @Operation(
+            summary = "Historial de precios de un producto",
+            description = "Muestra los cambios de precio de un producto. Solo administradores y auditores."
+    )
+    @GetMapping("/{id}/historial-precios")
     public ResponseEntity<List<HistorialPrecioResponse>> historialDeProducto(
             @PathVariable Long id
     ) {
@@ -127,8 +154,11 @@ public class ProductoController {
     // GET /productos/historial-precios/fechas?desde=2026-12-01&hasta=2026-12-31
     // cambios de precio de todos los productos entre dos fechas
     @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
-    @Operation(summary = "Filtrar productos por precio", description = "Filtrar productos por precio. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/historial-precios/fechas")
+    @Operation(
+            summary = "Cambios de precio entre dos fechas",
+            description = "Muestra los cambios de precio de todos los productos en esas fechas. Solo administradores y auditores."
+    )
+    @GetMapping("/historial-precios/fechas")
     public ResponseEntity<List<HistorialPrecioResponse>> historialPorFechas(
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -143,8 +173,11 @@ public class ProductoController {
 
     // PUT /productos/3 -> actualizar (si cambia el precio queda en el historial)
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @Operation(summary = "Actualizar producto", description = "Actualizar producto. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@PutMapping("/{id}")
+    @Operation(
+            summary = "Actualizar un producto",
+            description = "Solo el administrador global. Si cambia el precio, queda guardado en el historial."
+    )
+    @PutMapping("/{id}")
     public ResponseEntity<ProductoResponse> actualizar(
             @PathVariable Long id,
             @Valid @RequestBody ProductoRequest request
@@ -156,8 +189,11 @@ public class ProductoController {
 
     // DELETE /productos/3 -> eliminar
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @Operation(summary = "Eliminar producto", description = "Eliminar producto. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@DeleteMapping("/{id}")
+    @Operation(
+            summary = "Eliminar un producto",
+            description = "Solo el administrador global. Si el producto ya tiene inventario o movimientos responde 409."
+    )
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         productoService.eliminar(id);
         return ResponseEntity.noContent().build();

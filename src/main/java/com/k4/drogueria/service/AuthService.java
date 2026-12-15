@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Locale;
 
+// Revisa el correo y la contraseña, y entrega el token
 @Service
 @Transactional(readOnly = true)
 public class AuthService {
@@ -53,7 +54,7 @@ public class AuthService {
                         "Correo o contrasena incorrectos"
                 ));
 
-        // Comprueba la contrasena usando BCrypt
+        // Revisa la contraseña cifrada
         if (!passwordEncoder.matches(
                 request.contrasena(),
                 usuario.getContrasena()
@@ -82,7 +83,7 @@ public class AuthService {
         // Genera el token JWT
         String token = jwtService.generarToken(usuario.getCorreo());
 
-        // Construye la respuesta del inicio de sesion
+        // Arma la respuesta del login
         return new AuthResponse(
                 token,
                 "Bearer",
@@ -94,7 +95,7 @@ public class AuthService {
         );
     }
 
-    // Convierte una asignacion de rol y bodega en su DTO de respuesta
+    // Pasa un rol del usuario a la respuesta
     private AsignacionRolResponse convertirAsignacion(
             UsuarioBodegaRol asignacion
     ) {

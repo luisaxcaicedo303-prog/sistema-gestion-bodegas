@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
-// escribe a mano el JSON de error cuando falla la seguridad
+// Escribe el JSON de error cuando falla la seguridad
 final class RespuestaJson {
 
     private RespuestaJson() {

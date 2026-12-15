@@ -5,8 +5,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-// se pone sobre un campo que NO debe quedar en la auditoria
-// (por ejemplo la contrasena cifrada de un usuario)
+// Marca un campo que no debe salir en la auditoria
+// Se usa en la contraseña
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface NoAuditar {

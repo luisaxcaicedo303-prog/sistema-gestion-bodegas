@@ -5,6 +5,7 @@ import com.k4.drogueria.model.enums.TipoMovimiento;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Datos del movimiento que recibe el frontend
 public record MovimientoResponse(
         Long id,
         LocalDateTime fecha,

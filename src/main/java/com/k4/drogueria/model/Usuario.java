@@ -11,6 +11,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+// Persona que usa el sistema
 @Entity
 @Table(name = "usuario")
 @Getter
@@ -35,8 +36,7 @@ public class Usuario extends EntidadAuditable {
     @Column(name = "correo", nullable = false, length = 100, unique = true)
     private String correo;
 
-    // la clave cifrada con bcrypt
-    // la contrasena cifrada nunca se copia a la auditoria
+    // contraseña cifrada; no sale en la auditoria
     @NoAuditar
     @Column(name = "contrasena", nullable = false, length = 100)
     private String contrasena;

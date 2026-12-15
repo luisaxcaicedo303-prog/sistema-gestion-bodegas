@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Un producto y su cantidad dentro de una solicitud
 @Entity
 @Table(name = "detalle_solicitud")
 @Getter

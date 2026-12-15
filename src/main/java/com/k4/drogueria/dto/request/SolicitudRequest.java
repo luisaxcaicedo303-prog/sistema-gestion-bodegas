@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
+// Datos para pedir productos a otra bodega
 public record SolicitudRequest(
 
         // NotNull: obligatorio en ids y numeros

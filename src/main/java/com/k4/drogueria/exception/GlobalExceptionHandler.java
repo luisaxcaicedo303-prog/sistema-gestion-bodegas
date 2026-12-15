@@ -22,13 +22,13 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
-// atrapa los errores de todos los controllers y los convierte en JSON
+// Atrapa los errores y responde un JSON claro
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    //errores propios
+    // ---------- errores propios ----------
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex, HttpServletRequest request) {
@@ -50,8 +50,7 @@ public class GlobalExceptionHandler {
         return responder(403, ex.getMessage(), request, List.of());
     }
 
-    // ---------- datos invalidos que lanza Java o una libreria ----------
-    // nuestros services ya no lanzan IllegalArgumentException
+    // ---------- datos invalidos ----------
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> argumentoInvalido(IllegalArgumentException ex, HttpServletRequest request) {
@@ -130,7 +129,7 @@ public class GlobalExceptionHandler {
         return responder(403, "No tienes permiso para esta operación", request, List.of());
     }
 
-    // el login lanza ResponseStatusException (401 y 403)
+    // errores del login (401 y 403)
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> conEstado(ResponseStatusException ex, HttpServletRequest request) {
         String mensaje = ex.getReason() != null ? ex.getReason() : "Error en la petición";

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-// recibe las peticiones HTTP de los reportes
+// Recibe las peticiones de los reportes
 @PreAuthorize("hasAnyRole('ADMIN','ENCARGADO_BODEGA','AUDITOR')")
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Reportes", description = "Resumen general y reportes")
@@ -31,8 +31,11 @@ public class ReporteController {
 
     // GET /reportes/stock-por-bodega
     // consultar el stock total de todas las bodegas
-    @Operation(summary = "Obtener stock total por bodega", description = "Obtener stock total por bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/stock-por-bodega")
+    @Operation(
+            summary = "Stock total por bodega",
+            description = "Muestra cuantas unidades hay en cada bodega. No lo puede usar el empleado."
+    )
+    @GetMapping("/stock-por-bodega")
     public ResponseEntity<List<StockBodegaResponse>> obtenerStockPorBodega() {
 
         return ResponseEntity.ok(
@@ -43,8 +46,11 @@ public class ReporteController {
     // GET /reportes/productos-mas-movidos
     // consultar los productos con mayor movimiento
     // GET /reportes/productos-mas-movidos?cantidad=10
-    @Operation(summary = "Obtener productos mas movidos", description = "Obtener productos mas movidos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/productos-mas-movidos")
+    @Operation(
+            summary = "Productos mas movidos",
+            description = "Muestra los productos con mas unidades movidas. Si no se envia cantidad muestra 5."
+    )
+    @GetMapping("/productos-mas-movidos")
     public ResponseEntity<List<ProductoMovidoResponse>> obtenerProductosMasMovidos(
             @RequestParam(defaultValue = "5") int cantidad
     ) {
@@ -56,8 +62,11 @@ public class ReporteController {
 
     // GET /reportes/resumen-general
     // consultar el resumen general del sistema
-    @Operation(summary = "Obtener resumen general", description = "Obtener resumen general. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/resumen-general")
+    @Operation(
+            summary = "Resumen general",
+            description = "Junta en un solo JSON el stock por bodega y los productos mas movidos."
+    )
+    @GetMapping("/resumen-general")
     public ResponseEntity<ResumenGeneralResponse> obtenerResumenGeneral() {
 
         return ResponseEntity.ok(
@@ -67,8 +76,11 @@ public class ReporteController {
 
     // GET /reportes/movimientos-por-tipo
     // cuantos movimientos hay de cada tipo
-    @Operation(summary = "Obtener movimientos agrupados por tipo", description = "Obtener movimientos agrupados por tipo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
-@GetMapping("/movimientos-por-tipo")
+    @Operation(
+            summary = "Cantidad de movimientos por tipo",
+            description = "Cuenta cuantas entradas, salidas y transferencias hay."
+    )
+    @GetMapping("/movimientos-por-tipo")
     public ResponseEntity<Map<String, Long>> contarMovimientosPorTipo() {
         return ResponseEntity.ok(
                 reporteService.contarMovimientosPorTipo()

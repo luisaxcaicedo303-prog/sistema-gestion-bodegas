@@ -10,12 +10,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 
-// traduce Movimiento y sus detalles a DTO de respuesta
+// Convierte Movimiento y sus detalles en la respuesta
 // no modifica existencias ni guarda movimientos
 @Component
 public class MovimientoMapper {
 
-    // entidad -> response
+    // pasa de la tabla a la respuesta
     public MovimientoResponse toResponse(Movimiento movimiento) {
 
         Objects.requireNonNull(movimiento, "El movimiento no puede ser nulo");

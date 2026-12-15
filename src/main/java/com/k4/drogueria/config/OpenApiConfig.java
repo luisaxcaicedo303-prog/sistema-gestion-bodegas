@@ -10,12 +10,7 @@ import io.swagger.v3.oas.models.tags.Tag;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configuracion central de OpenAPI para LogiTrack.
- * El esquema JWT aparece en Swagger mediante Authorize, pero no se aplica
- * globalmente: cada controlador protegido declara su requisito de seguridad.
- * Asi login, registro y catalogos publicos no muestran el candado.
- */
+// Configura Swagger: titulo, secciones y el boton Authorize para pegar el token
 @Configuration
 public class OpenApiConfig {
 

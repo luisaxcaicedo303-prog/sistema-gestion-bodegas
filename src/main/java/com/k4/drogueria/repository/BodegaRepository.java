@@ -9,24 +9,24 @@
     // consulta y guarda bodegas
     public interface BodegaRepository extends JpaRepository<Bodega, Long> {
 
-        // Existencia: dice si ya existe una bodega con ese nombre (boolean)
+        // Dice si ya existe una bodega con ese nombre (boolean)
         boolean existsByNombre(String nombre);
 
-        // Busqueda: bodegas de una ciudad
+        // Bodegas de una ciudad
         List<Bodega> findByCiudadId(Long ciudadId);
 
-        // Busqueda: bodegas de un encargado
+        // Bodegas de un encargado
         List<Bodega> findByEncargadoId(Long encargadoId);
 
-        // IsNull: bodegas sin encargado (IS NULL)
+        // Bodegas sin encargado (IS NULL)
         List<Bodega> findByEncargadoIsNull();
 
-        // Containing + IgnoreCase: nombre que contenga el texto (LIKE %texto%)
+        // Nombre que contenga el texto (LIKE %texto%)
         List<Bodega> findByNombreContainingIgnoreCase(String texto);
 
-        // GreaterThanEqual: capacidad mayor o igual (>=)
+        // Capacidad mayor o igual (>=)
         List<Bodega> findByCapacidadGreaterThanEqual(BigDecimal capacidad);
 
-        // OrderBy: todas ordenadas por nombre (OrderByNombreAsc)
+        // Todas ordenadas por nombre (OrderByNombreAsc)
         List<Bodega> findAllByOrderByNombreAsc();
     }

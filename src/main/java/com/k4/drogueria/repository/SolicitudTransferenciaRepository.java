@@ -9,13 +9,13 @@ import java.util.List;
 // consulta y guarda solicitudes de transferencia
 public interface SolicitudTransferenciaRepository extends JpaRepository<SolicitudTransferencia, Long> {
 
-    // Busqueda + OrderBy: solicitudes en un estado, las mas antiguas primero
+    // Solicitudes en un estado, las mas antiguas primero
     List<SolicitudTransferencia> findByEstadoOrderByFechaAsc(EstadoSolicitud estado);
 
-    // Busqueda + And: solicitudes por responder en una bodega (a la que se le pide)
+    // Solicitudes por responder en una bodega (a la que se le pide)
     List<SolicitudTransferencia> findByBodegaOrigenIdAndEstado(Long bodegaId, EstadoSolicitud estado);
 
-    // Busqueda + OrderBy: solicitudes hechas por un usuario, la mas reciente primero
+    // Solicitudes hechas por un usuario, la mas reciente primero
     List<SolicitudTransferencia> findByUsuarioSolicitanteIdOrderByFechaDesc(Long usuarioId);
 
     List<SolicitudTransferencia> findByBodegaOrigenIdOrBodegaDestinoIdOrderByFechaDesc(
@@ -25,6 +25,6 @@ public interface SolicitudTransferenciaRepository extends JpaRepository<Solicitu
 
     List<SolicitudTransferencia> findAllByOrderByFechaDesc();
 
-    // Conteo: cuantas solicitudes hay en un estado, ej. pendientes (long)
+    // Cuantas solicitudes hay en un estado, ej. pendientes (long)
     long countByEstado(EstadoSolicitud estado);
 }

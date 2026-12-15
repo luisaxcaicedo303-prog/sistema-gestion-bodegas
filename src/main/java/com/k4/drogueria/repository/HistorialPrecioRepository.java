@@ -10,9 +10,9 @@ import java.util.Optional;
 // consulta y guarda los cambios de precio
 public interface HistorialPrecioRepository extends JpaRepository<HistorialPrecio, Long> {
 
-    // Busqueda + OrderBy: cambios de un producto, el mas reciente primero
+    // Cambios de un producto, el mas reciente primero
     List<HistorialPrecio> findByProductoIdOrderByFechaCambioDesc(Long productoId);
 
-    // Between: cambios entre dos fechas (BETWEEN)
+    // Cambios entre dos fechas (BETWEEN)
     List<HistorialPrecio> findByFechaCambioBetween(LocalDateTime desde, LocalDateTime hasta);
 }
