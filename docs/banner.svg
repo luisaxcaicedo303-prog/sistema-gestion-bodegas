@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="LogiTrack, gestión y auditoría de bodegas">
+  <rect width="1200" height="320" rx="18" fill="#0b5a33"/>
+  <rect y="262" width="1200" height="58" fill="#084526"/>
+  <g fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M820 262V130l145-66 145 66v132"/>
+    <path d="M862 262V158h206v104"/>
+  </g>
+  <g fill="#f2b84b"><rect x="880" y="214" width="50" height="48" rx="4"/><rect x="940" y="214" width="50" height="48" rx="4"/><rect x="1000" y="214" width="50" height="48" rx="4"/><rect x="910" y="160" width="50" height="48" rx="4"/><rect x="970" y="160" width="50" height="48" rx="4"/></g>
+  <g stroke="#0b5a33" stroke-width="4"><path d="M905 214v16M965 214v16M1025 214v16M935 160v16M995 160v16"/></g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="70" y="140" font-size="84" font-weight="800" fill="#ffffff">LogiTrack</text>
+    <text x="74" y="190" font-size="30" fill="#d5eedd">Gestión y auditoría de bodegas</text>
+    <text x="74" y="299" font-size="22" font-weight="600" fill="#d5eedd">Bogotá  ·  Medellín  ·  Bucaramanga</text>
+  </g>
+</svg>
