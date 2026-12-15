@@ -1,5 +1,8 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.AccesoDenegadoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.request.DetalleRequest;
 import com.k4.drogueria.dto.request.MovimientoRequest;
 import com.k4.drogueria.dto.response.MovimientoResponse;
@@ -21,7 +24,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,7 +96,7 @@ public class MovimientoService {
         for (DetalleRequest item : request.detalles()) {
 
             if (!productosVistos.add(item.productoId())) {
-                throw new IllegalArgumentException(
+                throw new ReglaNegocioException(
                         "El producto con ID " + item.productoId()
                                 + " esta repetido en el movimiento"
                 );
@@ -129,7 +131,7 @@ public class MovimientoService {
     public MovimientoResponse buscarPorId(Long id) {
 
         Movimiento movimiento = movimientoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un movimiento con el ID: " + id
                 ));
 
@@ -141,7 +143,7 @@ public class MovimientoService {
     public List<MovimientoResponse> buscarPorRangoDeFechas(LocalDate desde, LocalDate hasta) {
 
         if (desde.isAfter(hasta)) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La fecha inicial no puede ser posterior a la final"
             );
         }
@@ -203,13 +205,13 @@ public class MovimientoService {
     ) {
 
         if (tipo == null || desde == null || hasta == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El tipo y las fechas inicial y final son obligatorios"
             );
         }
 
         if (desde.isAfter(hasta)) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La fecha inicial no puede ser posterior a la final"
             );
         }
@@ -231,28 +233,28 @@ public class MovimientoService {
         switch (tipo) {
             case ENTRADA -> {
                 if (origenId != null) {
-                    throw new IllegalArgumentException("Una entrada no lleva bodega de origen");
+                    throw new ReglaNegocioException("Una entrada no lleva bodega de origen");
                 }
                 if (destinoId == null) {
-                    throw new IllegalArgumentException("Una entrada necesita bodega de destino");
+                    throw new ReglaNegocioException("Una entrada necesita bodega de destino");
                 }
             }
             case SALIDA -> {
                 if (destinoId != null) {
-                    throw new IllegalArgumentException("Una salida no lleva bodega de destino");
+                    throw new ReglaNegocioException("Una salida no lleva bodega de destino");
                 }
                 if (origenId == null) {
-                    throw new IllegalArgumentException("Una salida necesita bodega de origen");
+                    throw new ReglaNegocioException("Una salida necesita bodega de origen");
                 }
             }
             case TRANSFERENCIA -> {
                 if (origenId == null || destinoId == null) {
-                    throw new IllegalArgumentException(
+                    throw new ReglaNegocioException(
                             "Una transferencia necesita bodega de origen y de destino"
                     );
                 }
                 if (origenId.equals(destinoId)) {
-                    throw new IllegalArgumentException(
+                    throw new ReglaNegocioException(
                             "El origen y el destino no pueden ser la misma bodega"
                     );
                 }
@@ -300,7 +302,7 @@ public class MovimientoService {
                         .existsByUsuarioIdAndRolNombreAndBodegaId(usuarioId, rol, bodegaId));
 
         if (!autorizado) {
-            throw new AccessDeniedException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para mover productos en esta bodega"
             );
         }
@@ -310,7 +312,7 @@ public class MovimientoService {
     private Usuario obtenerUsuario(Long id) {
 
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un usuario con el ID: " + id
                 ));
     }
@@ -319,7 +321,7 @@ public class MovimientoService {
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una bodega con el ID: " + id
                 ));
     }
@@ -328,7 +330,7 @@ public class MovimientoService {
     private Producto obtenerProducto(Long id) {
 
         return productoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un producto con el ID: " + id
                 ));
     }

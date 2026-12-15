@@ -1,5 +1,8 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.ConflictoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.request.ProductoRequest;
 import com.k4.drogueria.dto.response.HistorialPrecioResponse;
 import com.k4.drogueria.dto.response.ProductoResponse;
@@ -57,7 +60,7 @@ public class ProductoService {
         // no se repite el mismo producto (nombre, marca y presentacion)
         if (productoRepository.existsByNombreAndMarcaAndPresentacion(
                 nombre, marca, presentacion)) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe un producto con ese nombre, marca y presentación"
             );
         }
@@ -115,19 +118,19 @@ public class ProductoService {
     ) {
 
         if (minimo == null || maximo == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El precio minimo y el maximo son obligatorios"
             );
         }
 
         if (minimo.signum() < 0 || maximo.signum() < 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Los precios no pueden ser negativos"
             );
         }
 
         if (minimo.compareTo(maximo) > 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El precio minimo no puede ser mayor que el maximo"
             );
         }
@@ -166,7 +169,7 @@ public class ProductoService {
         if (cambioIdentidad
                 && productoRepository.existsByNombreAndMarcaAndPresentacion(
                 nombre, marca, presentacion)) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe otro producto con ese nombre, marca y presentación"
             );
         }
@@ -212,13 +215,13 @@ public class ProductoService {
     public List<HistorialPrecioResponse> historialPorFechas(LocalDate desde, LocalDate hasta) {
 
         if (desde == null || hasta == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Las fechas inicial y final son obligatorias"
             );
         }
 
         if (desde.isAfter(hasta)) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La fecha inicial no puede ser posterior a la final"
             );
         }
@@ -261,7 +264,7 @@ public class ProductoService {
     // buscar un producto y validar que exista
     private Producto obtenerProducto(Long id) {
         return productoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un producto con el ID: " + id
                 ));
     }
@@ -269,7 +272,7 @@ public class ProductoService {
     // buscar una categoria y validar que exista
     private Categoria buscarCategoria(Long categoriaId) {
         return categoriaRepository.findById(categoriaId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una categoría con el ID: " + categoriaId
                 ));
     }

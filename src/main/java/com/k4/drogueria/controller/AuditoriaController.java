@@ -1,6 +1,8 @@
 package com.k4.drogueria.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import com.k4.drogueria.config.UsuarioActual;
 import com.k4.drogueria.dto.response.AuditoriaResponse;
 import com.k4.drogueria.model.enums.TipoOperacion;
@@ -15,6 +17,7 @@ import java.util.List;
 
 // recibe las peticiones HTTP de auditoria
 @PreAuthorize("hasAnyRole('ADMIN','AUDITOR')")
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Auditoria", description = "Consulta del historial de cambios")
 @RestController
 @RequestMapping("/auditoria")
@@ -33,7 +36,8 @@ public class AuditoriaController {
 
     // GET /auditoria
     // consultar las auditorias de su alcance
-    @GetMapping
+    @Operation(summary = "Consultar registros de auditoria", description = "Consultar registros de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping
     public ResponseEntity<List<AuditoriaResponse>> listarTodas() {
         return ResponseEntity.ok(
                 auditoriaService.listarTodas(usuarioActual.id())
@@ -42,7 +46,8 @@ public class AuditoriaController {
 
     // GET /auditoria/1
     // consultar una auditoria por su ID
-    @GetMapping("/{id}")
+    @Operation(summary = "Consultar un registro de auditoria", description = "Consultar un registro de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/{id}")
     public ResponseEntity<AuditoriaResponse> buscarPorId(
             @PathVariable Long id
     ) {
@@ -53,7 +58,8 @@ public class AuditoriaController {
 
     // GET /auditoria/filtrar?usuarioId=1&tipo=INSERTAR
     // filtrar por usuario, tipo de operacion o ambos
-    @GetMapping("/filtrar")
+    @Operation(summary = "Filtrar registros de auditoria", description = "Filtrar registros de auditoria. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/filtrar")
     public ResponseEntity<List<AuditoriaResponse>> filtrar(
             @RequestParam(required = false) Long usuarioId,
             @RequestParam(required = false) TipoOperacion tipo
@@ -65,7 +71,8 @@ public class AuditoriaController {
 
     // GET /auditoria/registro?entidad=producto&entidadId=1
     // consultar el historial de cambios de un registro
-    @GetMapping("/registro")
+    @Operation(summary = "Consultar auditoria por registro", description = "Consultar auditoria por registro. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/registro")
     public ResponseEntity<List<AuditoriaResponse>> historialDeRegistro(
             @RequestParam String entidad,
             @RequestParam Long entidadId
@@ -77,7 +84,8 @@ public class AuditoriaController {
 
     // GET /auditoria/fechas?desde=2026-12-01&hasta=2026-12-09
     // consultar auditorias entre dos fechas
-    @GetMapping("/fechas")
+    @Operation(summary = "Consultar auditoria por fechas", description = "Consultar auditoria por fechas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/fechas")
     public ResponseEntity<List<AuditoriaResponse>> buscarPorRangoDeFechas(
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

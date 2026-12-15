@@ -1,5 +1,7 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.response.CatalogoResponse;
 import com.k4.drogueria.dto.response.CiudadResponse;
 import com.k4.drogueria.mapper.CatalogoMapper;
@@ -64,7 +66,7 @@ public class CatalogoService {
     ) {
 
         if (departamentoId == null || departamentoId <= 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El identificador del departamento no es valido"
             );
         }
@@ -80,7 +82,7 @@ public class CatalogoService {
     public List<CiudadResponse> buscarCiudades(String texto) {
 
         if (texto == null || texto.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Debes ingresar un texto para buscar"
             );
         }
@@ -123,13 +125,13 @@ public class CatalogoService {
     public List<CatalogoResponse> listarBodegasPorCiudad(Long ciudadId) {
 
         if (ciudadId == null || ciudadId <= 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El identificador de la ciudad no es valido"
             );
         }
 
         if (!ciudadRepository.existsById(ciudadId)) {
-            throw new IllegalArgumentException(
+            throw new RecursoNoEncontradoException(
                     "No existe una ciudad con el ID: " + ciudadId
             );
         }

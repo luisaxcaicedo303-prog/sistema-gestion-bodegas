@@ -1,6 +1,8 @@
 package com.k4.drogueria.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import com.k4.drogueria.config.UsuarioActual;
 import com.k4.drogueria.dto.request.SolicitudRequest;
 import com.k4.drogueria.dto.request.SolicitudRevisionRequest;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 // recibe las peticiones HTTP de solicitudes de transferencia
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Solicitudes de transferencia", description = "Pedir productos a otra bodega")
 @RestController
 @RequestMapping("/solicitudes-transferencia")
@@ -34,7 +37,8 @@ public class SolicitudController {
 
     // POST /solicitudes-transferencia
     // crear una solicitud de transferencia
-    @PostMapping
+    @Operation(summary = "Crear solicitud de transferencia", description = "Crear solicitud de transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PostMapping
     public ResponseEntity<SolicitudResponse> crear(
             @Valid @RequestBody SolicitudRequest request
     ) {
@@ -47,7 +51,8 @@ public class SolicitudController {
 
     // GET /solicitudes-transferencia/bodega/1
     // consultar solicitudes enviadas y recibidas por una bodega
-    @GetMapping("/bodega/{bodegaId}")
+    @Operation(summary = "Consultar solicitudes de una bodega", description = "Consultar solicitudes de una bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/bodega/{bodegaId}")
     public ResponseEntity<List<SolicitudResponse>> listarPorBodega(
             @PathVariable Long bodegaId
     ) {
@@ -60,7 +65,8 @@ public class SolicitudController {
 
     // GET /solicitudes-transferencia
     // consultar todas las solicitudes (administrador global)
-    @GetMapping
+    @Operation(summary = "Consultar solicitudes de transferencia", description = "Consultar solicitudes de transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping
     public ResponseEntity<List<SolicitudResponse>> listarTodas() {
         Long usuarioId = usuarioActual.id();
 
@@ -71,7 +77,8 @@ public class SolicitudController {
 
     // GET /solicitudes-transferencia/bodega/1/pendientes
     // consultar solicitudes pendientes que debe responder una bodega
-    @GetMapping("/bodega/{bodegaId}/pendientes")
+    @Operation(summary = "Consultar solicitudes de transferencia pendientes", description = "Consultar solicitudes de transferencia pendientes. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/bodega/{bodegaId}/pendientes")
     public ResponseEntity<List<SolicitudResponse>> listarPendientesPorBodega(
             @PathVariable Long bodegaId
     ) {
@@ -87,7 +94,8 @@ public class SolicitudController {
 
     // GET /solicitudes-transferencia/mis-solicitudes
     // consultar las solicitudes creadas por el usuario logueado
-    @GetMapping("/mis-solicitudes")
+    @Operation(summary = "Consultar mis solicitudes de transferencia", description = "Consultar mis solicitudes de transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/mis-solicitudes")
     public ResponseEntity<List<SolicitudResponse>> listarMisSolicitudes() {
         Long usuarioId = usuarioActual.id();
 
@@ -98,7 +106,8 @@ public class SolicitudController {
 
     // PUT /solicitudes-transferencia/1/aprobar
     // aprobar una solicitud y generar el movimiento de transferencia
-    @PutMapping("/{solicitudId}/aprobar")
+    @Operation(summary = "Aprobar una solicitud de transferencia", description = "Aprobar una solicitud de transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PutMapping("/{solicitudId}/aprobar")
     public ResponseEntity<SolicitudResponse> aprobar(
             @PathVariable Long solicitudId,
             @Valid @RequestBody(required = false)
@@ -117,7 +126,8 @@ public class SolicitudController {
 
     // PUT /solicitudes-transferencia/1/rechazar
     // rechazar una solicitud
-    @PutMapping("/{solicitudId}/rechazar")
+    @Operation(summary = "Rechazar una solicitud de transferencia", description = "Rechazar una solicitud de transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PutMapping("/{solicitudId}/rechazar")
     public ResponseEntity<SolicitudResponse> rechazar(
             @PathVariable Long solicitudId,
             @Valid @RequestBody(required = false)
@@ -136,7 +146,8 @@ public class SolicitudController {
 
     // GET /solicitudes-transferencia/estado/PENDIENTE
     // solicitudes de un estado (solo el admin global)
-    @GetMapping("/estado/{estado}")
+    @Operation(summary = "Consultar solicitudes por estado", description = "Consultar solicitudes por estado. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/estado/{estado}")
     public ResponseEntity<List<SolicitudResponse>> listarPorEstado(
             @PathVariable EstadoSolicitud estado
     ) {

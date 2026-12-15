@@ -1,6 +1,7 @@
 
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.response.ProductoMovidoResponse;
 import com.k4.drogueria.dto.response.ResumenGeneralResponse;
 import com.k4.drogueria.dto.response.StockBodegaResponse;
@@ -44,7 +45,7 @@ public class ReporteService {
             int cantidad
     ) {
         if (cantidad <= 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La cantidad debe ser mayor que cero"
             );
         }

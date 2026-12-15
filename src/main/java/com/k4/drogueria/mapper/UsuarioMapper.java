@@ -83,7 +83,7 @@ public class UsuarioMapper {
         Objects.requireNonNull(asignacionesPorUsuario, "Las asignaciones no pueden ser nulas");
 
         if (usuarios.size() != asignacionesPorUsuario.size()) {
-            throw new IllegalArgumentException(
+            throw new IllegalStateException(
                     "Cada usuario debe tener su lista de asignaciones"
             );
         }

@@ -1,5 +1,8 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.ConflictoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.request.AsignarRolRequest;
 import com.k4.drogueria.dto.request.CambiarEstadoUsuarioRequest;
 import com.k4.drogueria.dto.request.RegisterRequest;
@@ -61,14 +64,14 @@ public class UsuarioService {
         String correo = request.correo().strip().toLowerCase();
 
         if (usuarioRepository.existsByCorreo(correo)) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe un usuario registrado con ese correo"
             );
         }
 
         // buscar la bodega seleccionada
         Bodega bodega = bodegaRepository.findById(request.bodegaId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe la bodega seleccionada"
                 ));
 
@@ -124,14 +127,14 @@ public class UsuarioService {
         Usuario usuario = obtenerUsuario(id);
 
         if (usuario.getId().equals(administradorId)) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "No puedes cambiar tu propio estado"
             );
         }
 
         // pendiente solo es el estado de quien se acaba de registrar
         if (request.estado() == EstadoUsuario.PENDIENTE) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Un usuario no puede volver al estado PENDIENTE"
             );
         }
@@ -148,7 +151,7 @@ public class UsuarioService {
         Usuario usuario = obtenerUsuario(id);
 
         Rol rol = rolRepository.findById(request.rolId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un rol con el ID: " + request.rolId()
                 ));
 
@@ -158,7 +161,7 @@ public class UsuarioService {
         if (request.bodegaId() == null) {
             // sin bodega solo puede ser el administrador global
             if (!"ADMIN".equals(rol.getNombre())) {
-                throw new IllegalArgumentException(
+                throw new ReglaNegocioException(
                         "El rol " + rol.getNombre() + " necesita una bodega"
                 );
             }
@@ -166,7 +169,7 @@ public class UsuarioService {
                     .existsByUsuarioIdAndRolNombreAndBodegaIsNull(id, rol.getNombre());
         } else {
             bodega = bodegaRepository.findById(request.bodegaId())
-                    .orElseThrow(() -> new IllegalArgumentException(
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
                             "No existe una bodega con el ID: " + request.bodegaId()
                     ));
             yaTieneRol = usuarioBodegaRolRepository
@@ -174,7 +177,7 @@ public class UsuarioService {
         }
 
         if (yaTieneRol) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "El usuario ya tiene ese rol en esa bodega"
             );
         }
@@ -193,7 +196,7 @@ public class UsuarioService {
     // buscar un usuario y validar que exista
     private Usuario obtenerUsuario(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un usuario con el ID: " + id
                 ));
     }

@@ -1,6 +1,8 @@
 package com.k4.drogueria.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import com.k4.drogueria.config.UsuarioActual;
 import com.k4.drogueria.dto.request.MovimientoRequest;
 import com.k4.drogueria.dto.response.MovimientoResponse;
@@ -18,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 // recibe las peticiones HTTP de movimientos
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Movimientos", description = "Entradas, salidas y transferencias")
 @RestController
 @RequestMapping("/movimientos")
@@ -37,7 +40,8 @@ public class MovimientoController {
     // POST /movimientos
     // registrar una entrada, salida o transferencia
     @PreAuthorize("hasAnyRole('ADMIN','ENCARGADO_BODEGA','EMPLEADO')")
-    @PostMapping
+    @Operation(summary = "Registrar entrada, salida o transferencia", description = "Registrar entrada, salida o transferencia. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PostMapping
     public ResponseEntity<MovimientoResponse> registrar(
             @Valid @RequestBody MovimientoRequest request
     ) {
@@ -50,7 +54,8 @@ public class MovimientoController {
 
     // GET /movimientos
     // consultar todos los movimientos, del mas reciente al mas antiguo
-    @GetMapping
+    @Operation(summary = "Listar movimientos", description = "Listar movimientos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping
     public ResponseEntity<List<MovimientoResponse>> listarTodos() {
 
         return ResponseEntity.ok(
@@ -60,7 +65,8 @@ public class MovimientoController {
 
     // GET /movimientos/5
     // consultar un movimiento por su id
-    @GetMapping("/{id}")
+    @Operation(summary = "Consultar detalle de un movimiento", description = "Consultar detalle de un movimiento. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/{id}")
     public ResponseEntity<MovimientoResponse> buscarPorId(
             @PathVariable Long id
     ) {
@@ -71,7 +77,8 @@ public class MovimientoController {
 
     // GET /movimientos/fechas?desde=2026-12-01&hasta=2026-12-09
     // consultar movimientos entre dos fechas
-    @GetMapping("/fechas")
+    @Operation(summary = "Consultar movimientos por rango de fechas", description = "Consultar movimientos por rango de fechas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/fechas")
     public ResponseEntity<List<MovimientoResponse>> buscarPorRangoDeFechas(
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -88,7 +95,8 @@ public class MovimientoController {
 
     // GET /movimientos/tipo/ENTRADA
     // consultar movimientos segun su tipo
-    @GetMapping("/tipo/{tipo}")
+    @Operation(summary = "Consultar movimientos por tipo", description = "Consultar movimientos por tipo. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/tipo/{tipo}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorTipo(
             @PathVariable TipoMovimiento tipo
     ) {
@@ -99,7 +107,8 @@ public class MovimientoController {
 
     // GET /movimientos/bodega/1
     // consultar movimientos donde una bodega sea origen o destino
-    @GetMapping("/bodega/{bodegaId}")
+    @Operation(summary = "Consultar movimientos por bodega", description = "Consultar movimientos por bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/bodega/{bodegaId}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorBodega(
             @PathVariable Long bodegaId
     ) {
@@ -110,7 +119,8 @@ public class MovimientoController {
 
     // GET /movimientos/usuario/1
     // consultar movimientos realizados por un usuario
-    @GetMapping("/usuario/{usuarioId}")
+    @Operation(summary = "Consultar movimientos por usuario", description = "Consultar movimientos por usuario. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<MovimientoResponse>> buscarPorUsuario(
             @PathVariable Long usuarioId
     ) {
@@ -120,14 +130,16 @@ public class MovimientoController {
     }
 
     // GET /movimientos/recientes -> los 10 ultimos
-    @GetMapping("/recientes")
+    @Operation(summary = "Consultar movimientos recientes", description = "Consultar movimientos recientes. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/recientes")
     public ResponseEntity<List<MovimientoResponse>> listarRecientes() {
         return ResponseEntity.ok(movimientoService.listarRecientes());
     }
 
     // GET /movimientos/filtrar?tipo=ENTRADA&desde=2026-12-01&hasta=2026-12-31
     // movimientos de un tipo entre dos fechas
-    @GetMapping("/filtrar")
+    @Operation(summary = "Filtrar movimientos", description = "Filtrar movimientos. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/filtrar")
     public ResponseEntity<List<MovimientoResponse>> filtrar(
             @RequestParam TipoMovimiento tipo,
 

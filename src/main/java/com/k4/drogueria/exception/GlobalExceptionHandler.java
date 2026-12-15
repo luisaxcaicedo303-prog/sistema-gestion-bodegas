@@ -45,12 +45,18 @@ public class GlobalExceptionHandler {
         return responder(400, ex.getMessage(), request, List.of());
     }
 
-    // ---------- los services de hoy lanzan IllegalArgumentException ----------
-    // se clasifica por el inicio del mensaje
+    @ExceptionHandler(AccesoDenegadoException.class)
+    public ResponseEntity<ErrorResponse> sinPermiso(AccesoDenegadoException ex, HttpServletRequest request) {
+        return responder(403, ex.getMessage(), request, List.of());
+    }
+
+    // ---------- datos invalidos que lanza Java o una libreria ----------
+    // nuestros services ya no lanzan IllegalArgumentException
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> argumentoInvalido(IllegalArgumentException ex, HttpServletRequest request) {
-        return responder(estadoSegunMensaje(ex.getMessage()), ex.getMessage(), request, List.of());
+        log.warn("Dato invalido en {}: {}", request.getRequestURI(), ex.getMessage());
+        return responder(400, "La solicitud contiene datos no válidos", request, List.of());
     }
 
     // ---------- validaciones de los DTO (@NotBlank, @Size, @Min...) ----------
@@ -160,22 +166,5 @@ public class GlobalExceptionHandler {
             case 415 -> "Tipo de contenido no soportado";
             default -> estado >= 500 ? "Error interno" : "Error";
         };
-    }
-
-    // decide el codigo HTTP mirando como empieza el mensaje del service
-    private int estadoSegunMensaje(String mensaje) {
-        String m = mensaje == null ? "" : mensaje.toLowerCase();
-        if (m.startsWith("no tienes permiso") || m.startsWith("solo el administrador")
-                || m.contains("no se encuentra activo")) {
-            return 403;
-        }
-        if (m.startsWith("no existe")) {
-            return 404;
-        }
-        if (m.startsWith("ya existe") || m.contains("ya fue revisada")
-                || m.contains("ya tiene") || m.startsWith("no se puede eliminar")) {
-            return 409;
-        }
-        return 400;
     }
 }

@@ -1,6 +1,8 @@
 package com.k4.drogueria.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import com.k4.drogueria.dto.request.BodegaRequest;
 import com.k4.drogueria.dto.response.BodegaResponse;
 import com.k4.drogueria.service.BodegaService;
@@ -18,6 +20,7 @@ import java.util.List;
 
 // recibe las peticiones HTTP de bodegas y las pasa al service
 // el controller no tiene logica: solo recibe y responde
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Bodegas", description = "Gestion de bodegas")
 @RestController
 @RequestMapping("/bodegas")
@@ -31,7 +34,8 @@ public class BodegaController {
 
     // POST /bodegas  crear (@Valid activa las validaciones del request)
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @PostMapping
+    @Operation(summary = "Registrar una bodega", description = "Registrar una bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PostMapping
     public ResponseEntity<BodegaResponse> registrar(
             @Valid @RequestBody BodegaRequest request
     ) {
@@ -41,19 +45,22 @@ public class BodegaController {
     }
 
     // GET /bodegas listar todas
-    @GetMapping
+    @Operation(summary = "Consultar bodegas", description = "Consultar bodegas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping
     public ResponseEntity<List<BodegaResponse>> listarTodas() {
         return ResponseEntity.ok(bodegaService.listarTodas());
     }
 
     // GET /bodegas/3  una bodega (@PathVariable lee el 3 de la URL)
-    @GetMapping("/{id}")
+    @Operation(summary = "Consultar una bodega por ID", description = "Consultar una bodega por ID. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/{id}")
     public ResponseEntity<BodegaResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(bodegaService.buscarPorId(id));
     }
 
     // GET /bodegas/ciudad/1 bodegas de una ciudad
-    @GetMapping("/ciudad/{ciudadId}")
+    @Operation(summary = "Consultar bodegas por ciudad", description = "Consultar bodegas por ciudad. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/ciudad/{ciudadId}")
     public ResponseEntity<List<BodegaResponse>> buscarPorCiudad(
             @PathVariable Long ciudadId
     ) {
@@ -61,13 +68,15 @@ public class BodegaController {
     }
 
     // GET /bodegas/sin-encargado  bodegas sin encargado
-    @GetMapping("/sin-encargado")
+    @Operation(summary = "Consultar bodegas sin encargado", description = "Consultar bodegas sin encargado. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/sin-encargado")
     public ResponseEntity<List<BodegaResponse>> listarSinEncargado() {
         return ResponseEntity.ok(bodegaService.listarSinEncargado());
     }
 
     // GET /bodegas/buscar?nombre=bog - por nombre (@RequestParam lee lo que va despues del ?)
-    @GetMapping("/buscar")
+    @Operation(summary = "Buscar bodegas por criterios", description = "Buscar bodegas por criterios. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/buscar")
     public ResponseEntity<List<BodegaResponse>> buscarPorNombre(
             @RequestParam String nombre
     ) {
@@ -76,7 +85,8 @@ public class BodegaController {
 
     // PUT /bodegas/3  actualizar
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @PutMapping("/{id}")
+    @Operation(summary = "Actualizar una bodega", description = "Actualizar una bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@PutMapping("/{id}")
     public ResponseEntity<BodegaResponse> actualizar(
             @PathVariable Long id,
             @Valid @RequestBody BodegaRequest request
@@ -86,14 +96,16 @@ public class BodegaController {
 
     // DELETE /bodegas/3  eliminar (204: salio bien y no hay nada que devolver)
     @PreAuthorize("hasAuthority('ADMIN_GLOBAL')")
-    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar una bodega", description = "Eliminar una bodega. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         bodegaService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 
     // GET /bodegas/encargado/5 bodegas de un encargado
-    @GetMapping("/encargado/{encargadoId}")
+    @Operation(summary = "Consultar bodegas por encargado", description = "Consultar bodegas por encargado. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/encargado/{encargadoId}")
     public ResponseEntity<List<BodegaResponse>> buscarPorEncargado(
             @PathVariable Long encargadoId
     ) {
@@ -101,7 +113,8 @@ public class BodegaController {
     }
 
     // GET /bodegas/capacidad?minima=5000 bodegas con esa capacidad o mas
-    @GetMapping("/capacidad")
+    @Operation(summary = "Consultar capacidad de bodegas", description = "Consultar capacidad de bodegas. Consulte los parametros y el esquema de solicitud para conocer los datos requeridos; la respuesta contiene el resultado de la operacion sobre los recursos de LogiTrack.")
+@GetMapping("/capacidad")
     public ResponseEntity<List<BodegaResponse>> buscarPorCapacidad(
             @RequestParam BigDecimal minima
     ) {

@@ -1,5 +1,8 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.AccesoDenegadoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.response.AuditoriaResponse;
 import com.k4.drogueria.mapper.AuditoriaMapper;
 import com.k4.drogueria.model.Auditoria;
@@ -8,7 +11,6 @@ import com.k4.drogueria.model.enums.TipoOperacion;
 import com.k4.drogueria.repository.AuditoriaRepository;
 import com.k4.drogueria.repository.UsuarioBodegaRolRepository;
 import com.k4.drogueria.repository.UsuarioRepository;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,7 +59,7 @@ public class AuditoriaService {
     public AuditoriaResponse buscarPorId(Long id, Long solicitanteId) {
 
         Auditoria auditoria = auditoriaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una auditoria con el ID: " + id
                 ));
 
@@ -65,7 +67,7 @@ public class AuditoriaService {
 
         Set<Long> visibles = usuariosVisibles(solicitanteId);
         if (visibles != null && !visibles.contains(respuesta.usuarioId())) {
-            throw new AccessDeniedException("No tienes permiso para ver esta auditoría");
+            throw new AccesoDenegadoException("No tienes permiso para ver esta auditoría");
         }
 
         return respuesta;
@@ -77,7 +79,7 @@ public class AuditoriaService {
     public List<AuditoriaResponse> filtrar(Long usuarioId, TipoOperacion tipo, Long solicitanteId) {
 
         if (usuarioId != null && !usuarioRepository.existsById(usuarioId)) {
-            throw new IllegalArgumentException(
+            throw new RecursoNoEncontradoException(
                     "No existe un usuario con el ID: " + usuarioId
             );
         }
@@ -105,7 +107,7 @@ public class AuditoriaService {
     public List<AuditoriaResponse> historialDeRegistro(String entidad, Long entidadId, Long solicitanteId) {
 
         if (entidad == null || entidad.isBlank() || entidadId == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La entidad y su id son obligatorios"
             );
         }
@@ -126,13 +128,13 @@ public class AuditoriaService {
     public List<AuditoriaResponse> buscarPorRangoDeFechas(LocalDate desde, LocalDate hasta, Long solicitanteId) {
 
         if (desde == null || hasta == null) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Las fechas inicial y final son obligatorias"
             );
         }
 
         if (desde.isAfter(hasta)) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La fecha inicial no puede ser posterior a la final"
             );
         }

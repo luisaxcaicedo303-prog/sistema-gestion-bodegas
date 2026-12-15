@@ -47,7 +47,7 @@ public class SolicitudTransferencia extends EntidadAuditable {
     @JoinColumn(name = "bodega_origen_id", nullable = false)
     private Bodega bodegaOrigen;
 
-    @Column(name = "observacion", length = 200)
+    @Column(name = "observacion", length = 700)
     private String observacion;
 
     // quién la aceptó o rechazó (vacío mientras esté pendiente)

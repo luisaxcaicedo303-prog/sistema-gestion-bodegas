@@ -1,5 +1,9 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.AccesoDenegadoException;
+import com.k4.drogueria.exception.ConflictoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.request.DetalleRequest;
 import com.k4.drogueria.dto.request.MovimientoRequest;
 import com.k4.drogueria.dto.request.SolicitudRequest;
@@ -72,14 +76,14 @@ public class SolicitudService {
         Usuario usuario = obtenerUsuarioActivo(usuarioId);
 
         if (request == null) {
-            throw new IllegalArgumentException("La solicitud es obligatoria");
+            throw new ReglaNegocioException("La solicitud es obligatoria");
         }
 
         Bodega bodegaOrigen = obtenerBodega(request.bodegaOrigenId());
         Bodega bodegaDestino = obtenerBodega(request.bodegaDestinoId());
 
         if (bodegaOrigen.getId().equals(bodegaDestino.getId())) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "La bodega de origen y destino no pueden ser iguales"
             );
         }
@@ -88,7 +92,7 @@ public class SolicitudService {
         validarPermisoParaCrear(usuarioId, bodegaDestino.getId());
 
         if (request.detalles() == null || request.detalles().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "Debes indicar al menos un producto"
             );
         }
@@ -103,20 +107,20 @@ public class SolicitudService {
                     || detalleRequest.cantidad() == null
                     || detalleRequest.cantidad() <= 0) {
 
-                throw new IllegalArgumentException(
+                throw new ReglaNegocioException(
                         "Cada detalle debe tener un producto y una cantidad mayor a cero"
                 );
             }
 
             if (!productosRegistrados.add(detalleRequest.productoId())) {
-                throw new IllegalArgumentException(
+                throw new ReglaNegocioException(
                         "No puedes repetir un producto en la misma solicitud"
                 );
             }
 
             Producto producto = productoRepository.findById(
                     detalleRequest.productoId()
-            ).orElseThrow(() -> new IllegalArgumentException(
+            ).orElseThrow(() -> new RecursoNoEncontradoException(
                     "No existe el producto con ID: "
                             + detalleRequest.productoId()
             ));
@@ -160,7 +164,7 @@ public class SolicitudService {
         if (!esAdministradorGlobal(usuarioId)
                 && !puedeConsultarBodega(usuarioId, bodegaId)) {
 
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para consultar las solicitudes de esta bodega"
             );
         }
@@ -325,16 +329,16 @@ public class SolicitudService {
     private Usuario obtenerUsuarioActivo(Long usuarioId) {
 
         if (usuarioId == null || usuarioId <= 0) {
-            throw new IllegalArgumentException("El usuario no es valido");
+            throw new ReglaNegocioException("El usuario no es valido");
         }
 
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe el usuario con ID: " + usuarioId
                 ));
 
         if (usuario.getEstado() != EstadoUsuario.ACTIVO) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "El usuario no se encuentra activo"
             );
         }
@@ -346,11 +350,11 @@ public class SolicitudService {
     private Bodega obtenerBodega(Long bodegaId) {
 
         if (bodegaId == null || bodegaId <= 0) {
-            throw new IllegalArgumentException("El ID de la bodega no es valido");
+            throw new ReglaNegocioException("El ID de la bodega no es valido");
         }
 
         return bodegaRepository.findById(bodegaId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe la bodega con ID: " + bodegaId
                 ));
     }
@@ -359,13 +363,13 @@ public class SolicitudService {
     private SolicitudTransferencia obtenerSolicitud(Long solicitudId) {
 
         if (solicitudId == null || solicitudId <= 0) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "El ID de la solicitud no es valido"
             );
         }
 
         return solicitudRepository.findById(solicitudId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe la solicitud con ID: " + solicitudId
                 ));
     }
@@ -374,7 +378,7 @@ public class SolicitudService {
     private void validarSolicitudPendiente(SolicitudTransferencia solicitud) {
 
         if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Esta solicitud ya fue respondida"
             );
         }
@@ -403,7 +407,7 @@ public class SolicitudService {
                 );
 
         if (!esAdministrador && !esEncargado && !esEmpleado) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para crear solicitudes desde esta bodega"
             );
         }
@@ -430,7 +434,7 @@ public class SolicitudService {
                 );
 
         if (!esAdministrador && !esEncargado) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para gestionar solicitudes de esta bodega"
             );
         }
@@ -475,7 +479,7 @@ public class SolicitudService {
     private void validarAdministradorGlobal(Long usuarioId) {
 
         if (!esAdministradorGlobal(usuarioId)) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "Solo el administrador global puede consultar todas las solicitudes"
             );
         }
@@ -503,9 +507,9 @@ public class SolicitudService {
                     + observacionRespuesta.strip();
         }
 
-        // la columna observacion admite maximo 200 caracteres
-        if (nuevaObservacion.length() > 200) {
-            nuevaObservacion = nuevaObservacion.substring(0, 200);
+        // la columna observacion admite maximo 700 caracteres
+        if (nuevaObservacion.length() > 700) {
+            nuevaObservacion = nuevaObservacion.substring(0, 700);
         }
 
         solicitud.setObservacion(nuevaObservacion);

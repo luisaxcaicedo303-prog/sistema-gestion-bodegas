@@ -1,6 +1,8 @@
 
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.ConflictoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
 import com.k4.drogueria.dto.request.BodegaRequest;
 import com.k4.drogueria.dto.response.BodegaResponse;
 import com.k4.drogueria.mapper.BodegaMapper;
@@ -51,7 +53,7 @@ public class BodegaService {
     public BodegaResponse registrar(BodegaRequest request) {
 
         if (bodegaRepository.existsByNombre(request.nombre().strip())) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe una bodega con ese nombre"
             );
         }
@@ -146,7 +148,7 @@ public class BodegaService {
         if (!bodega.getNombre().equalsIgnoreCase(nuevoNombre)
                 && bodegaRepository.existsByNombre(nuevoNombre)) {
 
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "Ya existe otra bodega con ese nombre"
             );
         }
@@ -176,7 +178,7 @@ public class BodegaService {
                 !inventarioRepository.findByBodegaId(id).isEmpty();
 
         if (tieneInventario) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "No se puede eliminar la bodega porque tiene registros de inventario"
             );
         }
@@ -185,7 +187,7 @@ public class BodegaService {
                 !movimientoRepository.movimientosDeBodega(id).isEmpty();
 
         if (tieneMovimientos) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "No se puede eliminar la bodega porque tiene movimientos asociados"
             );
         }
@@ -197,7 +199,7 @@ public class BodegaService {
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una bodega con el ID: " + id
                 ));
     }
@@ -206,7 +208,7 @@ public class BodegaService {
     private Ciudad buscarCiudad(Long ciudadId) {
 
         return ciudadRepository.findById(ciudadId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una ciudad con el ID: " + ciudadId
                 ));
     }
@@ -219,7 +221,7 @@ public class BodegaService {
         }
 
         return usuarioRepository.findById(encargadoId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un usuario con el ID: " + encargadoId
                 ));
     }

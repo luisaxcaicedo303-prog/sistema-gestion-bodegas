@@ -1,5 +1,7 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
+import com.k4.drogueria.exception.ReglaNegocioException;
 import com.k4.drogueria.dto.response.InventarioResponse;
 import com.k4.drogueria.dto.response.ProductoResponse;
 import com.k4.drogueria.mapper.InventarioMapper;
@@ -148,13 +150,13 @@ public class InventarioService {
 
         Inventario inventario = inventarioRepository
                 .buscarParaActualizar(producto.getId(), bodega.getId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ReglaNegocioException(
                         "No hay stock de " + producto.getNombre()
                                 + " en " + bodega.getNombre()
                 ));
 
         if (inventario.getCantidad() < cantidad) {
-            throw new IllegalArgumentException(
+            throw new ReglaNegocioException(
                     "No hay stock suficiente de " + producto.getNombre()
                             + " en " + bodega.getNombre()
                             + " (hay " + inventario.getCantidad() + ")"
@@ -172,7 +174,7 @@ public class InventarioService {
     private Producto obtenerProducto(Long id) {
 
         return productoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un producto con el ID: " + id
                 ));
     }
@@ -181,7 +183,7 @@ public class InventarioService {
     private Bodega obtenerBodega(Long id) {
 
         return bodegaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe una bodega con el ID: " + id
                 ));
     }

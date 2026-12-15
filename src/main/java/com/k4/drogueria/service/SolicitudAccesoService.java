@@ -1,5 +1,8 @@
 package com.k4.drogueria.service;
 
+import com.k4.drogueria.exception.AccesoDenegadoException;
+import com.k4.drogueria.exception.ConflictoException;
+import com.k4.drogueria.exception.RecursoNoEncontradoException;
 import com.k4.drogueria.dto.request.SolicitudAprobacionRequest;
 import com.k4.drogueria.dto.request.SolicitudRevisionRequest;
 import com.k4.drogueria.dto.response.SolicitudAccesoResponse;
@@ -89,20 +92,20 @@ public class SolicitudAccesoService {
         boolean esAdminGlobal = esAdminGlobal(administradorId);
 
         if (!esAdminGlobal && !esAdminDeBodega(administradorId, bodegaId)) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para aprobar esta solicitud"
             );
         }
 
         // buscar el rol seleccionado por el administrador
         Rol rol = rolRepository.findById(request.rolId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe el rol seleccionado"
                 ));
 
         // solo el admin global puede asignar el rol ADMIN
         if ("ADMIN".equals(rol.getNombre()) && !esAdminGlobal) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "Solo el administrador global puede asignar el rol ADMIN"
             );
         }
@@ -119,7 +122,7 @@ public class SolicitudAccesoService {
                         );
 
         if (yaTieneRol) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "El usuario ya tiene ese rol en esta bodega"
             );
         }
@@ -181,12 +184,12 @@ public class SolicitudAccesoService {
     // buscar una solicitud que aun este pendiente
     private SolicitudAcceso buscarSolicitudPendiente(Long solicitudId) {
         SolicitudAcceso solicitud = solicitudRepository.findById(solicitudId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe la solicitud"
                 ));
 
         if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new IllegalArgumentException(
+            throw new ConflictoException(
                     "La solicitud ya fue revisada"
             );
         }
@@ -220,7 +223,7 @@ public class SolicitudAccesoService {
     ) {
         if (!esAdminGlobal(administradorId)
                 && !esAdminDeBodega(administradorId, bodegaId)) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "No tienes permiso para gestionar solicitudes de esta bodega"
             );
         }
@@ -229,7 +232,7 @@ public class SolicitudAccesoService {
     // validar que sea administrador global
     private void validarAdminGlobal(Long administradorId) {
         if (!esAdminGlobal(administradorId)) {
-            throw new IllegalArgumentException(
+            throw new AccesoDenegadoException(
                     "Solo el administrador global puede consultar todas las solicitudes"
             );
         }
@@ -238,7 +241,7 @@ public class SolicitudAccesoService {
     // buscar el administrador que esta realizando la revision
     private Usuario buscarAdministrador(Long administradorId) {
         return usuarioRepository.findById(administradorId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe el administrador"
                 ));
     }
